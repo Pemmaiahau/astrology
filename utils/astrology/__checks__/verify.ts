@@ -136,6 +136,7 @@ import { isAdvancedUnlocked } from "../../../components/context/advancedAccess";
 import { resolveHouses } from "../rectification/eventRules";
 import type { AutoInputState, AyanamshaId, PlanetId, PlanetPosition } from "../types";
 import { ashtakoota as ashtakoota19, maitriPoints as maitriPoints19, NAK_GANA as NAK_GANA19, NAK_YONI as NAK_YONI19, nadiOf as nadiOf19, YONI_TABLE as YONI_TABLE19 } from "../ashtakoota";
+import { dashakoota as dashakoota19 } from "../dashakoota";
 import { buildCoupleReport as buildCoupleReport19 } from "../../../data/interpretations/couple/couple";
 import { buildPartnerContext as buildPartnerContext19 } from "../../../data/interpretations/couple/partner";
 
@@ -4451,20 +4452,37 @@ console.log("\n=== Phase 6: birth time rectification ===");
   const W = { name: "", dateISO: "1986-04-11", time: "23:50", place: { name: "Bengaluru", lat: 12.9716, lon: 77.5946, timezone: "Asia/Kolkata" } } as AutoInputState;
   const hc = buildPartnerContext19({ ...H, gender: "male" }, "lahiri", "mean", now19)!;
   const wc = buildPartnerContext19({ ...W, gender: "female" }, "lahiri", "mean", now19)!;
+  // The two reference charts as a couple, married 28 Oct 2012 with two daughters (the sample couple reading).
   const rep = buildCoupleReport19({ husband: hc, wife: wc }, {
-    husband: H, wife: W, marriage: { dateISO: "2011-02-14", time: "10:30" }, metISO: "2009-06-01", kind: "arranged",
-    children: [{ dateISO: "2013-05-20", gender: "male" }], apart: [{ fromISO: "2019-01-01", toISO: "2020-06-01" }],
+    husband: { ...H, name: "Pemmaiah" }, wife: { ...W, name: "Leena" }, marriage: { dateISO: "2012-10-28" }, kind: "love",
+    children: [{ dateISO: "2015-11-26", gender: "female" }, { dateISO: "2017-08-02", gender: "female" }], apart: [], concerns: ["money", "arguments"],
   }, "mean");
-  const flat19 = JSON.stringify(rep.parts);
-  check("Couple report: parts in order", rep.parts.map((p) => p.key).join() === "glance,koota,mangal,promise,connect,wedding,children,apart,ahead,overall", rep.parts.map((p) => p.key).join());
-  check("Couple (Sagittarius Moon husband, Aries Moon wife): 20/36, 27 with the cancelled Bhakoot restored; Nadi dosha stands",
-    rep.koota.total === 20 && rep.koota.adjusted === 27 && /Nadi dosha stands/.test(flat19), `${rep.koota.total}/${rep.koota.adjusted}`);
-  check("Couple: Mangal Dosha in both charts is reported as balanced", flat19.includes("dosha samya"));
-  check("Couple: the 2011 wedding is shown through the Jupiter–Saturn double transit in both charts", (flat19.match(/double transit, the classical trigger/g) ?? []).length >= 2);
-  check("Couple: wedding day read as Monday, Shukla Ekadashi, Mrigashira", flat19.includes("Monday, Shukla Ekadashi, Moon in Mrigashira"));
-  check("Couple report is third person, with no undefined / NaN", !/undefined|NaN|\byou\b|\byour\b/i.test(flat19));
+  const flat19 = JSON.stringify(rep.sections);
+  const sec19 = (k: string) => JSON.stringify(rep.sections.find((x) => x.key === k) ?? null);
+  check("Couple report: sections in the sample's order", rep.sections.map((p) => p.key).join() === "profiles,summary,compat,ruledout,strengths,watch,guidance,reasoning", rep.sections.map((p) => p.key).join());
+  check("Couple report: title names both partners with their H/W tags", rep.title === "Couple reading: Pemmaiah (husband, H) and Leena (wife, W)", rep.title);
+  check("Couple (Sagittarius Moon husband, Aries Moon wife): 20/36, 27 with the cancelled Bhakoot credited",
+    rep.koota.total === 20 && rep.koota.adjusted === 27 && sec19("compat").includes("27 if the Bhakoot cancellation is credited"), `${rep.koota.total}/${rep.koota.adjusted}`);
+  const dk = rep.poruthams.map((x) => `${x.key}:${x.result}`).join();
+  check("Dashakoota: 7 of 10 match; Dina depends on the school; Vasya and Rajju (both Kati) fail",
+    dk === "dina:school,gana:match,mahendra:match,streeDeergha:match,yoni:match,rasi:match,rasyadhipati:match,vasya:fail,rajju:fail,vedha:match" && sec19("compat").includes("Dashakoota: 7 of 10 match"), dk);
+  const dk2 = dashakoota19(5, 5);
+  check("Dashakoota: identical stars — Rajju fails (same body part), Dina is a school question, no Vedha",
+    dk2.find((x) => x.key === "rajju")!.result === "fail" && dk2.find((x) => x.key === "dina")!.result === "school" && dk2.find((x) => x.key === "vedha")!.result === "match");
+  check("Dashakoota: Ashwini and Jyeshtha obstruct each other (Vedha)", dashakoota19(5, 17 * 13.3333 + 5).find((x) => x.key === "vedha")!.result === "fail");
+  check("Couple: Mangal Dosha on both sides is reported as balanced", sec19("compat").includes("A dosha on both sides is classically balanced"));
+  check("Couple: his Upapada is her Arudha Lagna (the strongest reason in his chart)", sec19("summary").includes("his Upapada is Aries, which is exactly her Arudha Lagna"));
+  check("Couple: both partners are in a 6th-house Chara dasha (the money-stress core dynamic)", sec19("summary").includes("Both of you are in a 6th-house Chara dasha"));
+  check("Couple: turning point is her Jupiter Mahadasha", /Turning point: [A-Z][a-z]+ 2028, when she enters Jupiter Mahadasha/.test(sec19("summary")));
+  check("Couple: the 2012 wedding is read in both charts with the Muhurta", sec19("reasoning").includes("Calibration on the marriage, 28 Oct 2012") && sec19("reasoning").includes("Moon in Revati"));
+  check("Couple: both daughters' births are calibrated", sec19("reasoning").includes("26 Nov 2015 (daughter)") && sec19("reasoning").includes("2 Aug 2017 (daughter)"));
+  check("Couple: the stated concerns are answered in one question", sec19("reasoning").includes("Will the money stress and the arguments settle, and when?"));
+  check("Couple report: H§/W§ references stay within the export's 19 sections",
+    [...flat19.matchAll(/[HW]§(\d+)/g)].every((m) => +m[1] >= 1 && +m[1] <= 19) && /H§15 = W§15/.test(flat19));
+  check("Couple report has no undefined / NaN", !/undefined|NaN/.test(flat19 + rep.title + rep.note));
   check("Couple report never forecasts divorce or a death", !/divorce|\bdeath|\bdie[sd]?\b|widow/i.test(flat19));
   check("Couple report reads marriage and family only (no Intimacy layer)", !/intima|sexual|bedroom/i.test(flat19));
+  check("Couple report: no wedding date caps confidence at Medium", buildCoupleReport19({ husband: hc, wife: wc }, { husband: H, wife: W, marriage: null, children: [], apart: [] }, "mean").confidence !== "High");
 }
 
 // ---------------------------------------------------------------------------

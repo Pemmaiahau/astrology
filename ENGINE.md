@@ -1150,6 +1150,7 @@ A self-contained tab (`components/panels/couple/CouplePanel.tsx`). It takes:
 - Love or arranged marriage (optional).
 - The children's dates of birth (optional).
 - Periods the couple lived apart (optional).
+- What is going on now: money, arguments, health, children, distance, in-laws, career, a home (optional, up to three).
 
 **Isolation.** The two charts are built in the panel with `buildPartnerContext` (`data/interpretations/couple/partner.ts`), which mirrors ChartContext's pipeline. They live only in the panel's React state:
 - not in ChartContext;
@@ -1158,23 +1159,22 @@ A self-contained tab (`components/panels/couple/CouplePanel.tsx`). It takes:
 
 The panel only reads the ayanamsha, node mode and "now" from the header, plus the main chart's input for "Use the main chart". The tab is kept mounted while hidden so its inputs survive switching tabs, and it is empty after a refresh. CitySearch's own geocode cache (city names only) still applies. The only shared change is one tab entry in `app/page.tsx`. The golden snapshot is byte-identical before and after the feature.
 
-**The report** (`buildCoupleReport`, `data/interpretations/couple/couple.ts`) is written in the third person ("the husband", "the wife"). It covers marriage and family only, and like the rest of the reading it never forecasts divorce or a death. It has these parts:
-1. The two charts at a glance.
-2. Ashtakoota (`utils/astrology/ashtakoota.ts`).
-3. Mangal Dosha in both charts, including whether they balance.
-4. Each partner's own marriage and children verdicts. These reuse `marriageFactors` and `childrenFactors` with their calibrated cut-offs and are read only for the verdict and the short labels.
-5. How the two charts connect: judged factors, calibrated.
-6. The wedding:
-   - the dasha and double transit in both charts, which also tests the birth times;
-   - the Muhurta of the day;
-   - the meeting or engagement date;
-   - love-marriage signatures against the stated type.
-7. Children: whether each child's birth is shown in both charts, and windows ahead when both charts point to children (only while the wife is under 42).
-8. Periods lived apart, against the 6th, 8th and 12th.
-9. The years ahead:
-   - joint Antardasha stretches where both charts favour the marriage;
-   - stretches where both are under pressure;
-   - overlapping Sade Sati.
-10. Overall verdict and confidence. Confidence drops when the wedding is not shown in a chart.
+**The report** (`buildCoupleReport`, `data/interpretations/couple/couple.ts`; chart facts in `facts.ts`) follows the layout of a hand-written couple reading. It names both partners ("Name (husband, H)"), uses he/she for each and "you" for the couple, and points to each partner's own export with H§n and W§n (the export's section numbers 1–19). It covers marriage and family only and never forecasts divorce or a death. The sections:
+1. **Profiles.** Lagna and its lord, Moon nakshatra and pada, Atmakaraka, the 7th house and its lord (exchange, Neechabhanga), strongest and weakest planet by Shadbala ratio, and the running MD–AD–PD with its functional role.
+2. **Couple summary.**
+   - Core dynamic: the theme both charts' current Chara signs and Vimshottari lords activate (money, home, children, distance, career…). An optional "What is going on now" choice raises the matching theme.
+   - Why it feels heavy now: dosha activation by the running dasha, nodes and Saturn on Lagna or Moon, Sade Sati, Kantaka Shani.
+   - Hardest windows: Pratyantar stretches over the next four years where both charts are strained (dusthana or dosha lords count against, marriage lords for), ranked by depth × √months, the top two kept.
+   - Turning point: the first Mahadasha change after which the joint mean rises.
+   - Best window: merged Antardasha stretches where both charts favour the marriage.
+   - Confidence: capped at Medium without a wedding date or with an uncancelled Nadi or Bhakoot dosha, and lowered when the wedding is not shown in a chart.
+3. **Compatibility snapshot.** The Ashtakoota table with notes (`utils/astrology/ashtakoota.ts`), Dashakoota (`utils/astrology/dashakoota.ts`), a background note scaled to the years married, Mangal Dosha in both charts, and the overlays that matter most (Upapada / A1 / 7th links, Jupiter, Lagna lords, D9).
+4. **Ruled out.** Serious breakdown, living apart, in-law interference, a major health crisis and buying a home, each answered with its evidence and a confidence word.
+5. **Strengths and friction points.** What each partner brings, where they clash, where they complement each other.
+6. **Watch-points.** Dated markers that would confirm the reading, and ones that would refute it.
+7. **Guidance.** Practical agreements tied to the windows, outside help before the hard windows, and remedies for each partner's weak link (gemstones only for functional benefics).
+8. **Full reasoning (condensed)**, behind the same toggle as the other readings: calibration on the wedding (dasha, Yogini, Chara, transits and the Muhurta) and on each child's birth, the marriage-promise table (Harmony, Stability, Spouse wellbeing), the D9 spouse-description check, the hypotheses kept, and direct answers to the chosen concerns.
 
-Verify Phase 19 pins the Ashtakoota tables, two hand-worked matches, and the report on the two reference charts as a test couple.
+The link factors are still judged with calibrated cut-offs (`SYNASTRY_CUT`, `OVERALL_CUT`); they set the report's internal level and feed the summary and overlays.
+
+Verify Phase 19 pins the Ashtakoota tables, two hand-worked matches, the Dashakoota rules, and the report on the two reference charts as a test couple (married 28 Oct 2012, two daughters): section order, 20/36 (27), Dashakoota 7 of 10, the turning point and the H§/W§ references.

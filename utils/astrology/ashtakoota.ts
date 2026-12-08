@@ -63,7 +63,7 @@ export function vashyaOf(lon: number): number {
     default: return 1;
   }
 }
-const VASHYA_TABLE = [
+export const VASHYA_TABLE = [
   [2, 1, 1, 0.5, 1],
   [1, 2, 0.5, 0, 1],
   [1, 0.5, 2, 1, 1],

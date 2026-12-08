@@ -1,14 +1,12 @@
 "use client";
 
-import { ChevronDown, ChevronRight, HeartHandshake, Plus, Trash2, UserRound } from "lucide-react";
+import { HeartHandshake, Plus, Trash2, UserRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useChart } from "@/components/context/ChartContext";
 import CitySearch from "@/components/inputs/CitySearch";
-import ConfidenceBadge from "@/components/panels/interpretation/ConfidenceBadge";
-import { VerdictChip } from "@/components/panels/interpretation/SectionCard";
-import { buildCoupleReport, type ChildInput, type CoupleInput, type CouplePart, type CoupleReport } from "@/data/interpretations/couple/couple";
+import { FullReasoning } from "@/components/panels/interpretation/BriefView";
+import { buildCoupleReport, CONCERN_LABELS, type Block, type ChildInput, type Concern, type CoupleInput, type CoupleReport, type CoupleSection, type Item } from "@/data/interpretations/couple/couple";
 import { buildPartnerContext } from "@/data/interpretations/couple/partner";
-import type { ReadingSubsection } from "@/data/interpretations/reading";
 import type { GeoPlace } from "@/utils/astrology/types";
 import { DATE_MAX, DATE_MIN } from "@/utils/astrology/validate";
 
@@ -71,43 +69,77 @@ function PartnerForm({ title, value, onChange, onUseMain, canUseMain }: {
   );
 }
 
-function Subsection({ s }: { s: ReadingSubsection }) {
-  const tone = s.heading === "Supporting" ? "text-good" : s.heading === "Opposing" ? "text-bad" : s.heading.startsWith("Verdict") ? "text-heading" : "text-heading-2";
+function ItemView({ item }: { item: Item }) {
+  if (typeof item === "string") return <li>{item}</li>;
   return (
-    <div className={s.heading.startsWith("Verdict") ? "rounded-lg border border-heading-border bg-primary-wash p-3" : ""}>
-      <h4 className={`mb-1.5 font-serif text-[15px] font-bold ${tone}`}>{s.heading}</h4>
-      {s.lead.map((l, i) => (
-        <p key={i} className="mb-1.5 text-sm leading-relaxed text-fg">{l}</p>
-      ))}
-      {s.bullets.length > 0 && (
-        <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-fg marker:text-fg-subtle">
-          {s.bullets.map((b, i) => <li key={i}>{b}</li>)}
-        </ul>
-      )}
-    </div>
+    <li>
+      {item.text}
+      <ul className="mt-1 list-[circle] space-y-1 pl-5 marker:text-fg-subtle">
+        {item.sub.map((x, i) => <li key={i}>{x}</li>)}
+      </ul>
+    </li>
   );
 }
 
-function Part({ part, defaultOpen }: { part: CouplePart; defaultOpen: boolean }) {
-  const [open, setOpen] = useState(defaultOpen);
-  return (
-    <section className="rounded-xl border border-line bg-surface">
-      <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2 p-4 text-left">
-        {open ? <ChevronDown className="h-4 w-4 shrink-0 text-fg-subtle" /> : <ChevronRight className="h-4 w-4 shrink-0 text-fg-subtle" />}
-        <span className="flex-1 font-serif text-base font-bold text-heading">{part.title}</span>
-        {part.verdict && (
-          <>
-            <VerdictChip verdict={part.verdict.word} />
-            <ConfidenceBadge value={part.verdict.confidence} />
-          </>
-        )}
-      </button>
-      {open && (
-        <div className="space-y-5 border-t border-line-soft px-4 pb-4 pt-3">
-          {part.subsections.map((s, i) => <Subsection key={i} s={s} />)}
+function BlockView({ b }: { b: Block }) {
+  switch (b.kind) {
+    case "h":
+      return <p className="mt-2 text-sm font-semibold text-heading-2">{b.text}</p>;
+    case "p":
+      return <p className="text-sm leading-relaxed text-fg">{b.text}</p>;
+    case "ul":
+      return (
+        <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-fg marker:text-fg-subtle">
+          {b.items.map((it, i) => <ItemView key={i} item={it} />)}
+        </ul>
+      );
+    case "ol":
+      return (
+        <ol className="list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-fg marker:text-fg-subtle">
+          {b.items.map((it, i) => <ItemView key={i} item={it} />)}
+        </ol>
+      );
+    case "table":
+      return (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr>
+                {b.head.map((x, i) => <th key={i} className="border-b border-line px-2 py-1.5 text-left text-xs font-semibold text-fg-muted">{x}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {b.rows.map((r, i) => (
+                <tr key={i} className={r[0] === "Total" ? "font-semibold" : ""}>
+                  {r.map((c, j) => <td key={j} className={`border-b border-line-soft px-2 py-1.5 align-top text-fg ${j === 1 ? "whitespace-nowrap font-mono text-xs" : ""}`}>{c}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      )}
+      );
+  }
+}
+
+function SectionView({ s, n }: { s: CoupleSection; n: number }) {
+  const body = <div className="space-y-2.5">{s.blocks.map((b, i) => <BlockView key={i} b={b} />)}</div>;
+  return (
+    <section className="space-y-2">
+      <h4 className="font-serif text-[15px] font-bold text-heading">{n}. {s.title}</h4>
+      {s.reasoning ? <FullReasoning label="Show the full reasoning">{body}</FullReasoning> : body}
     </section>
+  );
+}
+
+function ReportView({ report }: { report: CoupleReport }) {
+  return (
+    <article className="space-y-5 rounded-xl border border-line bg-surface p-4">
+      <header className="space-y-1 border-b border-line-soft pb-3">
+        <h3 className="font-serif text-lg font-bold text-heading">{report.title}</h3>
+        <p className="text-[11px] text-fg-subtle">{report.note}</p>
+      </header>
+      {report.sections.map((s, i) => <SectionView key={s.key} s={s} n={i + 1} />)}
+    </article>
   );
 }
 
@@ -122,6 +154,7 @@ export default function CouplePanel() {
   const [kind, setKind] = useState<"" | "love" | "arranged">("");
   const [children, setChildren] = useState<ChildInput[]>([]);
   const [apart, setApart] = useState<{ fromISO: string; toISO?: string }[]>([]);
+  const [concerns, setConcerns] = useState<Concern[]>([]);
   const [submitted, setSubmitted] = useState<CoupleInput | null>(null);
 
   const main = committed?.kind === "auto" ? committed.data : null;
@@ -150,12 +183,10 @@ export default function CouplePanel() {
       kind,
       children: children.filter((c) => c.dateISO),
       apart: apart.filter((a) => a.fromISO),
+      concerns,
     });
   };
 
-  const parts = result?.report?.parts ?? [];
-  const overall = parts.find((p) => p.key === "overall");
-  const rest = parts.filter((p) => p.key !== "overall");
 
   return (
     <div className="space-y-4">
@@ -236,6 +267,27 @@ export default function CouplePanel() {
         </fieldset>
 
         <fieldset className="space-y-2 rounded-lg border border-line-soft p-3">
+          <legend className="font-serif text-sm font-bold text-heading">What is going on now (optional)</legend>
+          <p className="text-xs text-fg-subtle">Pick what the couple is dealing with. It steers the summary, the guidance and the direct answers; the chart evidence stays the same.</p>
+          <div className="flex flex-wrap gap-1.5">
+            {(Object.keys(CONCERN_LABELS) as Concern[]).map((c) => {
+              const on = concerns.includes(c);
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setConcerns(on ? concerns.filter((x) => x !== c) : [...concerns, c])}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset transition ${on ? "bg-primary-soft text-heading ring-primary-ring" : "bg-inset text-fg-2 ring-transparent hover:bg-primary-wash"}`}
+                >
+                  {CONCERN_LABELS[c]}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-2 rounded-lg border border-line-soft p-3">
           <div className="flex items-center">
             <legend className="font-serif text-sm font-bold text-heading">Periods lived apart (optional)</legend>
             <button type="button" onClick={() => setApart([...apart, { fromISO: "", toISO: "" }])} className="ml-auto flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold text-fg-muted ring-1 ring-inset ring-line-2 hover:bg-inset">
@@ -275,10 +327,7 @@ export default function CouplePanel() {
       {result?.error && (
         <p className="rounded-lg border border-bad-ring bg-bad-soft p-3 text-sm text-bad">{result.error}</p>
       )}
-      {overall && <Part key={`o-${JSON.stringify(submitted)}`} part={overall} defaultOpen />}
-      {rest.map((p) => (
-        <Part key={`${p.key}-${JSON.stringify(submitted)}`} part={p} defaultOpen={false} />
-      ))}
+      {result?.report && <ReportView key={JSON.stringify(submitted)} report={result.report} />}
     </div>
   );
 }
