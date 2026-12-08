@@ -76,6 +76,13 @@ import {
 import { charaDasha, charaDashaYears } from "../charaDasha";
 import { activeDashaAt, subPeriodsOf } from "../dasha";
 import { detectExtendedYogas } from "../extendedYogas";
+import { detectNabhasaYogas as detectNabhasa18 } from "../nabhasa";
+import { pitruDosha as pitruDosha18 } from "../extendedYogas";
+import { ishtaDevata as ishtaDevata18 } from "../jaimini";
+import { ashtottariBalance as ashtottariBalance18, ashtottariDasha as ashtottariDasha18, ashtottariSegment as ashtottariSegment18, ASHTOTTARI_YEARS as ASHTOTTARI_YEARS18 } from "../ashtottari";
+import { gati as gati18, isSavyaNakshatra as isSavya18, kalachakraDasha as kalachakraDasha18, kalachakraPadaSigns as kcSigns18, paramayus as paramayus18, PARAMAYUS_SAVYA as PARAMAYUS18 } from "../kalachakra";
+import { narayanaDasha as narayanaDasha18, narayanaYears as narayanaYears18 } from "../narayana";
+import { buildCautionsReport as buildCautionsReport18 } from "../../../data/interpretations/cautions";
 import { rashiDrishti } from "../jaimini";
 import { computeSpecialPoints } from "../specialPoints";
 import { yoginiDasha } from "../yogini";
@@ -128,6 +135,9 @@ import { buildTrimsamsaClaim } from "../../../data/interpretations/trimsamsaClai
 import { isAdvancedUnlocked } from "../../../components/context/advancedAccess";
 import { resolveHouses } from "../rectification/eventRules";
 import type { AutoInputState, AyanamshaId, PlanetId, PlanetPosition } from "../types";
+import { ashtakoota as ashtakoota19, maitriPoints as maitriPoints19, NAK_GANA as NAK_GANA19, NAK_YONI as NAK_YONI19, nadiOf as nadiOf19, YONI_TABLE as YONI_TABLE19 } from "../ashtakoota";
+import { buildCoupleReport as buildCoupleReport19 } from "../../../data/interpretations/couple/couple";
+import { buildPartnerContext as buildPartnerContext19 } from "../../../data/interpretations/couple/partner";
 
 let failures = 0;
 
@@ -3575,7 +3585,8 @@ console.log("\n=== Phase 6: birth time rectification ===");
       numbers.join(","));
     check("Export: no undefined / NaN leaks", !/undefined|NaN/.test(md));
     for (const needle of ["Balance at birth", "Sookshma", "Yogini Dasha", "Chara Dasha", "Gulika", "Hora Lagna", "Indu Lagna",
-      "Arudha padas A1–A12", "Rashi drishti", "Shashtiamsa deity", "Tara Bala", "Sade Sati periods", "Kakshya", "Retrograde periods"]) {
+      "Arudha padas A1–A12", "Rashi drishti", "Shashtiamsa deity", "Tara Bala", "Sade Sati periods", "Kakshya", "Retrograde periods",
+      "18a. Ashtottari Dasha", "18b. Narayana Dasha", "18c. Kalachakra Dasha", "Ishta Devata (12th from the Karakamsa)"]) {
       check(`Export contains "${needle}"`, md.includes(needle));
     }
     const noExpert = buildMarkdownReport(base);
@@ -3934,7 +3945,7 @@ console.log("\n=== Phase 6: birth time rectification ===");
   has("Ketu in the 11th", "Ketu in the 11th (Libra, Swati)");
   has("Chart stronger from 2028 (Jupiter Mahadasha)", "The chart gets clearly stronger from 2028, when the Jupiter Mahadasha begins");
 
-  check("All seven parts build, each with content", sample.length === 7 && sample.every((p) => p.subsections.length > 0));
+  check("All twelve parts build, each with content", sample.length === 12 && sample.every((p) => p.subsections.length > 0));
   check("Every subsection has a heading and at least one lead line or bullet",
     sample.every((p) => p.subsections.every((s) => s.heading.length > 0 && s.lead.length + s.bullets.length > 0)));
   check("Sample reading: no undefined / NaN / empty bullets", !/undefined|NaN/.test(t) && !sample.some((p) => p.subsections.some((s) => s.bullets.some((b) => b.trim().length < 3))));
@@ -3946,7 +3957,7 @@ console.log("\n=== Phase 6: birth time rectification ===");
   const north = mkReading({ name: "N", dateISO: "1999-12-31", time: "23:59", gender: "male",
     place: { name: "Stockholm", lat: 59.3293, lon: 18.0686, timezone: "Europe/Stockholm" } } as AutoInputState, new Date("2026-10-10T00:00:00Z"));
   check("Reading builds without leaks for a southern night birth and a high-latitude chart",
-    [sydney, north].every((r) => r.length === 7 && !/undefined|NaN/.test(text(r))));
+    [sydney, north].every((r) => r.length === 12 && !/undefined|NaN/.test(text(r))));
   {
     const manual = computeManualChart({
       lagnaSign: 3, ascDeg: 12,
@@ -3962,7 +3973,7 @@ console.log("\n=== Phase 6: birth time rectification ===");
       special: null, dashaTree: null, confirm: null });
     const r = buildReading14(rc, { withTiming: true });
     check("Manual chart without birth time: reading degrades without leaks (timing part says why)",
-      r.length === 7 && !/undefined|NaN/.test(text(r)) && r[6].subsections[0].heading.includes("needs a birth time"));
+      r.length === 12 && !/undefined|NaN/.test(text(r)) && r.find((p) => p.key === "timing")!.subsections[0].heading.includes("needs a birth time"));
   }
 }
 
@@ -4228,9 +4239,232 @@ console.log("\n=== Phase 6: birth time rectification ===");
   check("Judge: a placement alone never decides — a combust lord loses strength",
     (() => { const p = c17.planets.find((x) => x.id === "Me")!; const was = p.combust; p.combust = true; const r = planetState17(buildReadingContext14({ ...rc17 }), "Me").score < st17("Me").score || was; p.combust = was; return r; })());
   check("Every life-topic part carries Supporting, Opposing, a Verdict and a word confidence",
-    ["career", "wealth", "marriage", "foreign", "health"].every((k) => sec(k, "Supporting") && sec(k, "Opposing") && sec(k, "Verdict") && ["High", "Medium", "Low"].includes(part(k).verdict?.confidence ?? "")));
+    ["career", "wealth", "marriage", "foreign", "health", "children", "education", "siblings", "parents", "spirituality"].every((k) => sec(k, "Supporting") && sec(k, "Opposing") && sec(k, "Verdict") && ["High", "Medium", "Low"].includes(part(k).verdict?.confidence ?? "")));
   check("No numeric 0–100 scores appear in the chart reading", !/\d+\/100/.test(JSON.stringify(parts17)));
   check("Reference reading: no undefined / NaN", !/undefined|NaN/.test(JSON.stringify(parts17)));
+}
+
+// ---------------------------------------------------------------------------
+// Phase 18 (2026-12): Nabhasa and named yogas, Pitru Dosha, Ishta Devata, the
+// five new reading parts, and the Ashtottari / Kalachakra / Narayana dashas.
+// Synthetic manual charts pin each yoga rule; the two reference charts pin
+// hand-derived dasha openings and the Ishta Devata.
+// ---------------------------------------------------------------------------
+{
+  console.log("\n=== Phase 18: Nabhasa, named yogas, Pitru Dosha, Ishta Devata, new parts, new dashas ===");
+  const manual18 = (lagnaSign: number, houses: Partial<Record<PlanetId, number>>, degs: Partial<Record<PlanetId, number>> = {}) =>
+    computeManualChart({
+      lagnaSign, ascDeg: 15,
+      planets: (["Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa", "Ra", "Ke"] as PlanetId[]).map((id) => ({ id, house: houses[id] ?? 1, deg: degs[id] ?? 10, retro: id === "Ra" || id === "Ke" })),
+      anchor: { dateISO: "", time: "", place: null },
+    }, "lahiri");
+  const keys = (c: ReturnType<typeof manual18>) => detectExtendedYogas(c, computeJaimini(c)).map((x) => x.key);
+
+  // --- Nabhasa.
+  {
+    const c = manual18(0, { Su: 1, Mo: 1, Ma: 1, Me: 7, Ju: 7, Ve: 7, Sa: 7, Ra: 3, Ke: 9 });
+    const n = detectNabhasa18(c).map((x) => x.key);
+    check("Nabhasa: all seven in the 1st and 7th → Shakata (Nabhasa), adverse", n.includes("nabhasa-shakata") && detectNabhasa18(c).find((x) => x.key === "nabhasa-shakata")!.adverse);
+    check("Nabhasa: Aries and Libra are both movable → Rajju too", n.includes("nabhasa-rajju"));
+    check("Nabhasa: a Sankhya yoga is not added when another Nabhasa yoga forms (BPHS 35.16)", !n.some((k) => ["nabhasa-yuga", "nabhasa-gola", "nabhasa-shula"].includes(k)));
+  }
+  {
+    const c = manual18(0, { Su: 2, Me: 2, Ve: 3, Mo: 6, Ma: 6, Ju: 1, Sa: 3, Ra: 4, Ke: 10 });
+    const n = detectNabhasa18(c).map((x) => x.key);
+    check("Nabhasa: four occupied signs and no shape → Kedara alone", n.length === 1 && n[0] === "nabhasa-kedara", n.join(","));
+  }
+  {
+    const c = manual18(0, { Su: 1, Mo: 5, Ma: 9, Me: 1, Ju: 5, Ve: 9, Sa: 1 });
+    check("Nabhasa: all seven in the 1st, 5th and 9th → Shringataka", detectNabhasa18(c).some((x) => x.key === "nabhasa-shringataka"));
+    const all1 = manual18(0, { Su: 1, Mo: 1, Ma: 1, Me: 1, Ju: 1, Ve: 1, Sa: 1 });
+    // All seven in Aries: Rajju (all movable) forms, which suppresses the Sankhya Gola; Yupa (1st–4th) must not.
+    check("Nabhasa: all seven in the 1st is Rajju only, not Yupa (every house of a shape must be held)", detectNabhasa18(all1).map((x) => x.key).join() === "nabhasa-rajju");
+  }
+  {
+    const c = manual18(0, { Su: 1, Mo: 1, Ma: 7, Me: 1, Ju: 1, Ve: 1, Sa: 7 });
+    check("Nabhasa adverse yogas stay yogas: never kind 'dosha', so they never reach cautions or the health reading",
+      detectExtendedYogas(c, computeJaimini(c)).filter((x) => x.key.startsWith("nabhasa-")).every((x) => x.kind === "yoga"));
+  }
+
+  // --- Named yogas.
+  check("Dharma-Karmadhipati: Aries Lagna, 9th lord Jupiter with 10th lord Saturn",
+    keys(manual18(0, { Ju: 11, Sa: 11, Su: 2, Mo: 4, Ma: 6, Me: 2, Ve: 3, Ra: 5, Ke: 11 })).includes("dharma-karmadhipati"));
+  check("Chatussagara: all four kendras held by the seven planets",
+    keys(manual18(0, { Su: 1, Mo: 4, Ma: 7, Me: 1, Ju: 10, Ve: 2, Sa: 3, Ra: 6, Ke: 12 })).includes("chatussagara"));
+  check("Kahala: 4th lord Moon and 9th lord Jupiter in mutual kendras, Lagna lord Mars exalted",
+    keys(manual18(0, { Mo: 4, Ju: 1, Ma: 10, Su: 2, Me: 2, Ve: 3, Sa: 6, Ra: 5, Ke: 11 })).includes("kahala"));
+  check("Kahala needs a strong Lagna lord: Mars debilitated removes it",
+    !keys(manual18(0, { Mo: 4, Ju: 1, Ma: 4, Su: 2, Me: 2, Ve: 3, Sa: 6, Ra: 5, Ke: 11 })).includes("kahala"));
+  {
+    const c = manual18(0, { Su: 5, Me: 5, Ve: 5, Ma: 5, Mo: 2, Ju: 9, Sa: 11, Ra: 3, Ke: 9 }, { Su: 10, Me: 22, Ve: 25, Ma: 28 });
+    const pr = detectExtendedYogas(c, computeJaimini(c)).find((x) => x.key === "pravrajya");
+    check("Pravrajya: four planets in Leo, the Sun (own sign) the strongest and never 'obstructed' by its own combustion",
+      Boolean(pr) && pr!.name === "Pravrajya (Sanyasa) Yoga" && /The strongest of them, Sun/.test(pr!.description));
+  }
+
+  // --- Pitru Dosha.
+  {
+    const bare = manual18(0, { Ra: 9, Ke: 3, Ju: 10, Su: 2, Me: 2, Ve: 3, Mo: 4, Ma: 6, Sa: 11 });
+    const p = pitruDosha18(bare);
+    check("Pitru Dosha: Rahu in the 9th, no protection → present, uncancelled", Boolean(p) && !p!.cancelled && p!.kind === "dosha");
+    const prot = manual18(0, { Ra: 9, Ke: 3, Ju: 5, Su: 2, Me: 2, Ve: 3, Mo: 4, Ma: 6, Sa: 11 });
+    const q = pitruDosha18(prot);
+    check("Pitru Dosha: Jupiter in the 5th aspects the 9th → cancelled", Boolean(q?.cancelled) && /Jupiter joins or aspects the 9th/.test(q!.description));
+    check("Pitru Dosha: the Sun with Rahu alone is left to Surya Grahan, not repeated",
+      pitruDosha18(manual18(0, { Su: 2, Ra: 2, Ke: 8, Ju: 10, Me: 2, Ve: 3, Mo: 4, Ma: 6, Sa: 11 })) === null);
+    const cx = buildCautionsReport18(bare, allStrengths(bare, null), null, detectYogas(bare), null, new Date("2026-12-08T00:00:00Z"),
+      { extended: detectExtendedYogas(bare, computeJaimini(bare)), special: null });
+    const cy = buildCautionsReport18(prot, allStrengths(prot, null), null, detectYogas(prot), null, new Date("2026-12-08T00:00:00Z"),
+      { extended: detectExtendedYogas(prot, computeJaimini(prot)), special: null });
+    check("Cautions: an uncancelled Pitru Dosha gets a counter-measure; a cancelled one does not",
+      cx.cautions.some((c) => c.caution.text.startsWith("Pitru Dosha")) && !cy.cautions.some((c) => c.caution.text.startsWith("Pitru Dosha")));
+  }
+
+  // --- The two reference charts: Ishta Devata and the dashas.
+  const mkRc18 = (input: AutoInputState) => {
+    const c = computeAutoChart(input, "lahiri")!;
+    const sg: Partial<Record<PlanetId, number>> = {};
+    for (const p of c.planets) sg[p.id] = p.sign;
+    const av = computeAshtakavarga(sg, c.ascendant.sign);
+    const sb = computeShadbala(c);
+    const jm = computeJaimini(c);
+    return buildReadingContext14({
+      chart: c, ayanamsha: "lahiri", now: new Date("2026-12-08T00:00:00Z"), vargas: computeVargaSet(c), jaimini: jm, shadbala: sb,
+      bhavaBala: sb ? computeBhavaBala(c, sb) : null, av, strengths: allStrengths(c, av), yogas: detectYogas(c),
+      extended: detectExtendedYogas(c, jm), special: computeSpecialPoints(c, "lahiri"),
+      dashaTree: vimshottariTree(c.planets.find((p) => p.id === "Mo")!.longitude, c.birthUtc!),
+      confirm: buildConfirmContext13(c),
+    });
+  };
+  const rcA = mkRc18({ name: "Sample", dateISO: "1986-04-11", time: "23:50", gender: "female",
+    place: { name: "Bengaluru", lat: 12.9716, lon: 77.5946, timezone: "Asia/Kolkata" } } as AutoInputState);
+  const rcB = mkRc18({ name: "Ref", dateISO: "1984-12-23", time: "20:38", gender: "male",
+    place: { name: "Madikeri", lat: 12.4244, lon: 75.7382, timezone: "Asia/Kolkata" } } as AutoInputState);
+  const d9dig = (rc: typeof rcA) => (id: PlanetId) => rc.vargas!.charts.D9.positions.find((p) => p.id === id)?.dignity;
+  {
+    const iA = ishtaDevata18(rcA.chart, rcA.jaimini!.karakamsa, d9dig(rcA));
+    check("Ishta Devata (1986 Bengaluru): Karakamsa Pisces → 12th Aquarius, empty in D9 → lord Saturn → Vishnu, co-lord Rahu noted",
+      iA.sign === 10 && iA.by === "lord" && iA.planet === "Sa" && iA.deity === "Vishnu" && iA.coLord === "Ra", JSON.stringify(iA));
+    const iB = ishtaDevata18(rcB.chart, rcB.jaimini!.karakamsa, d9dig(rcB));
+    check("Ishta Devata (1984 Madikeri): Karakamsa Scorpio → 12th Libra holds the Moon → Gauri, avatara Krishna",
+      iB.sign === 6 && iB.planet === "Mo" && iB.deity === "Gauri (Parvati)" && iB.avatara === "Krishna", JSON.stringify(iB));
+  }
+  {
+    // Ashtottari.
+    check("Ashtottari: the eight lords total 108 years", Object.values(ASHTOTTARI_YEARS18).reduce((a, b) => a + b!, 0) === 108);
+    const ab = ashtottariSegment18(276.7);
+    check("Ashtottari: Abhijit spans 276°40' – 280°53'20\" and belongs to Saturn", ab.segment.name === "Abhijit" && ab.segment.lord === "Sa" && ashtottariSegment18(276.6).segment.name === "Uttara Ashadha" && ashtottariSegment18(280.9).segment.name === "Shravana");
+    const moB = rcB.chart.planets.find((p) => p.id === "Mo")!.longitude;
+    const seg = ashtottariSegment18(moB);
+    const bal = ashtottariBalance18(moB);
+    check("Ashtottari (1984 Madikeri): Moon in Purva Ashadha → Saturn, balance = 2.5 × unelapsed + 7.5 (three more Saturn nakshatras)",
+      bal.lord === "Sa" && approx(bal.years, 2.5 * (1 - seg.elapsed) + 7.5, 1e-9), `${bal.years.toFixed(4)}`);
+    const tree = ashtottariDasha18(moB, rcB.chart.birthUtc!);
+    check("Ashtottari: each Mahadasha's antardashas fill it exactly, starting with its own lord",
+      tree.every((md) => md.children![0].lord === md.lord && Math.abs(md.children![7].end.getTime() - md.end.getTime()) < 1000));
+    check("Ashtottari: the opening Mahadasha ends exactly the balance after birth",
+      Math.abs(tree[0].end.getTime() - (rcB.chart.birthUtc!.getTime() + bal.years * 365.25 * 86400000)) < 1000);
+  }
+  {
+    // Kalachakra.
+    let ok = true;
+    for (let n = 0; n < 27; n++) for (let p = 0; p < 4; p++) {
+      if (paramayus18(kcSigns18(n, p)) !== (isSavya18(n) ? PARAMAYUS18[p] : PARAMAYUS18[3 - p])) ok = false;
+    }
+    check("Kalachakra: all 108 padas' nine sign periods add up to their paramayus (100/85/83/86, mirrored for apasavya)", ok);
+    check("Kalachakra: Rohini pada 1 is Bharani pada 4 reversed (the apasavya mirror)", kcSigns18(3, 0).join() === [...kcSigns18(1, 3)].reverse().join());
+    check("Kalachakra: Ashwini and Krittika share one table; Rohini and Ardra share another",
+      kcSigns18(0, 2).join() === kcSigns18(2, 2).join() && kcSigns18(3, 1).join() === kcSigns18(5, 1).join());
+    const moA = rcA.chart.planets.find((p) => p.id === "Mo")!.longitude;
+    const kc = kalachakraDasha18(moA, rcA.chart.birthUtc!);
+    // Bharani pada 4 (Cn Le Ge Ta Ar Pi Aq Cp Sg, 86 years): 71% elapsed → 61 years → inside Pisces.
+    check("Kalachakra (1986 Bengaluru): Moon in Bharani pada 4 → the dasha opens in Pisces", kc[0].sign === 11 && kc[0].nakshatra === 1 && kc[0].pada === 3);
+    check("Kalachakra: the run continues into Krittika pada 1 with the Sagittarius→Aries Simhavalokana",
+      kc[3].sign === 8 && kc[4].sign === 0 && kc[4].nakshatra === 2 && kc[4].gati === "Simhavalokana");
+    check("Kalachakra gati: Virgo→Cancer is Manduka (savya); the ordinary backward run Pisces→Aquarius is no gati",
+      gati18(5, 3, true) === "Manduka" && gati18(11, 10, true) === null && gati18(3, 5, false) === "Manduka");
+  }
+  {
+    // Narayana.
+    const nA = narayanaDasha18(rcA.chart, rcA.chart.birthUtc!);
+    check("Narayana (1986 Bengaluru): Sagittarius Lagna (Mars in it) outweighs an empty Gemini; odd → zodiacal",
+      nA.opening.sign === 8 && nA.forward && nA.opening.reason === "more planets in it");
+    check("Narayana: a dual opening sign runs the kendras first — Sg, Pi, Ge, Vi, then Cp, Ar, Cn, Li",
+      nA.periods.slice(0, 8).map((p) => p.sign).join() === [8, 11, 2, 5, 9, 0, 3, 6].join());
+    check("Narayana: Sagittarius (odd) counts forward to Jupiter in Aquarius — 3 signs, 2 years",
+      narayanaYears18(rcA.chart, 8).years === 2 && nA.periods[0].years === 2);
+    const nB = narayanaDasha18(rcB.chart, rcB.chart.birthUtc!);
+    check("Narayana: the second cycle gives each sign 12 minus its first-cycle years",
+      nB.periods.filter((p) => p.cycle === 2).every((p2) => { const p1 = nB.periods.find((p) => p.cycle === 1 && p.sign === p2.sign); return !p1 || p1.years + p2.years === 12; }));
+  }
+
+  // --- The five new reading parts.
+  {
+    const partsB = buildReading14(rcB, { withTiming: true });
+    const partB = (k: string) => partsB.find((p) => p.key === k)!;
+    const flat = (k: string) => JSON.stringify(partB(k));
+    check("Reading: twelve parts in order, Timing last", partsB.map((p) => p.key).join() === "personality,career,wealth,marriage,foreign,health,children,education,siblings,parents,spirituality,timing" && partsB.map((p) => p.number).join() === "1,2,3,4,5,6,7,8,9,10,11,12");
+    check("Reading (1984 Madikeri): the father reads weaker than the mother — the 9th has the lowest Bhava Bala",
+      /Father: (Weak|Mixed)/.test(flat("parents")) && /Mother: (Good|Strong)/.test(flat("parents")) && flat("parents").includes("The 9th is among the weakest houses (Bhava Bala 4.26, rank 12 of 12)"));
+    check("Reading (1984 Madikeri): Ishta Devata Gauri appears in Part 11", flat("spirituality").includes("Ishta Devata: Gauri (Parvati)"));
+    check("Reading (1984 Madikeri): siblings Supporting starts from the 3rd's top SAV (38)", partB("siblings").subsections[0].bullets[0].includes("The 3rd has SAV 38, the highest in the chart"));
+    check("Reading: no part forecasts a parent's death or pronounces childlessness",
+      !/\bdeath|\bdie[sd]?\b|childless|no children/i.test(flat("parents") + flat("children")));
+    check("Reading: the new parts carry no undefined / NaN and no bare 'Its lord'",
+      ["children", "education", "siblings", "parents", "spirituality"].every((k) => !/undefined|NaN|"Its lord /.test(flat(k))));
+    const health = JSON.stringify(partB("health"));
+    check("Health reading never cites Pitru Dosha or an adverse Nabhasa yoga", !/Pitru|Nabhasa/.test(health));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Phase 19 (2026-12): Married Life — Ashtakoota tables, hand-worked matches,
+// and the couple report on the two reference charts as a test couple.
+// ---------------------------------------------------------------------------
+{
+  console.log("\n=== Phase 19: Married Life (Ashtakoota and the couple report) ===");
+  const Y = YONI_TABLE19;
+  check("Yoni table: 14×14, symmetric, 4 on the diagonal",
+    Y.length === 14 && Y.every((r, i) => r.length === 14 && r[i] === 4 && r.every((v, j) => v === Y[j][i])));
+  const ENEMY: [number, number][] = [[0, 8], [1, 13], [2, 11], [3, 12], [4, 10], [5, 6], [7, 9]];
+  check("Yoni table: the seven classical enemy pairs score 0", ENEMY.every(([a, b]) => Y[a][b] === 0));
+  const count = (xs: number[], v: number) => xs.filter((x) => x === v).length;
+  check("Gana: 9 Deva, 9 Manushya, 9 Rakshasa nakshatras", [0, 1, 2].every((g) => count(NAK_GANA19, g) === 9));
+  check("Nadi: 9 nakshatras each, Ashwini Adi, Bharani Madhya, Krittika Antya, Revati Antya",
+    [0, 1, 2].every((n) => count(Array.from({ length: 27 }, (_, i) => nadiOf19(i)), n) === 9) && nadiOf19(0) === 0 && nadiOf19(1) === 1 && nadiOf19(2) === 2 && nadiOf19(26) === 2);
+  check("Yoni: every animal but the Mongoose (Abhijit's pair) has two nakshatras", Array.from({ length: 14 }, (_, a) => count(NAK_YONI19, a)).join() === "2,2,2,2,2,2,2,2,2,2,2,2,1,2");
+  check("Graha Maitri: Sun–Moon 5, Sun–Saturn 0, Jupiter–Mercury 0.5, same lord 5",
+    maitriPoints19("Su", "Mo") === 5 && maitriPoints19("Sa", "Su") === 0 && maitriPoints19("Ju", "Me") === 0.5 && maitriPoints19("Ma", "Ma") === 5);
+  // Same Moon degree: every koota full except Nadi (same Nadi, no exception applies) → 28.
+  const same = ashtakoota19(100, 100);
+  check("Ashtakoota: identical Moons score 28 (Nadi dosha, uncancelled)", same.total === 28 && same.kootas.find((k) => k.key === "nadi")!.dosha!.cancelledBy.length === 0, `${same.total}`);
+  // Aries Moon (Ashwini) vs Virgo Moon (Hasta): 6/8 Bhakoot, lords Mars and Mercury not mutual friends.
+  const sixEight = ashtakoota19(5, 165);
+  const bk = sixEight.kootas.find((k) => k.key === "bhakoot")!;
+  check("Ashtakoota: Aries/Virgo Moons are 6/8 — Bhakoot 0, not cancelled", bk.points === 0 && bk.dosha!.forms && bk.dosha!.cancelledBy.length === 0);
+  check("Ashtakoota: Ashwini (Horse) vs Hasta (Buffalo) — Yoni 0", sixEight.kootas.find((k) => k.key === "yoni")!.points === 0);
+  check("Ashtakoota: points never exceed each koota's maximum, maxima sum to 36",
+    sixEight.kootas.reduce((t, k) => t + k.max, 0) === 36 && [same, sixEight].every((r) => r.kootas.every((k) => k.points >= 0 && k.points <= k.max)));
+
+  const now19 = new Date("2026-12-08T00:00:00Z");
+  const H = { name: "", dateISO: "1984-12-23", time: "20:38", place: { name: "Madikeri", lat: 12.4244, lon: 75.7382, timezone: "Asia/Kolkata" } } as AutoInputState;
+  const W = { name: "", dateISO: "1986-04-11", time: "23:50", place: { name: "Bengaluru", lat: 12.9716, lon: 77.5946, timezone: "Asia/Kolkata" } } as AutoInputState;
+  const hc = buildPartnerContext19({ ...H, gender: "male" }, "lahiri", "mean", now19)!;
+  const wc = buildPartnerContext19({ ...W, gender: "female" }, "lahiri", "mean", now19)!;
+  const rep = buildCoupleReport19({ husband: hc, wife: wc }, {
+    husband: H, wife: W, marriage: { dateISO: "2011-02-14", time: "10:30" }, metISO: "2009-06-01", kind: "arranged",
+    children: [{ dateISO: "2013-05-20", gender: "male" }], apart: [{ fromISO: "2019-01-01", toISO: "2020-06-01" }],
+  }, "mean");
+  const flat19 = JSON.stringify(rep.parts);
+  check("Couple report: parts in order", rep.parts.map((p) => p.key).join() === "glance,koota,mangal,promise,connect,wedding,children,apart,ahead,overall", rep.parts.map((p) => p.key).join());
+  check("Couple (Sagittarius Moon husband, Aries Moon wife): 20/36, 27 with the cancelled Bhakoot restored; Nadi dosha stands",
+    rep.koota.total === 20 && rep.koota.adjusted === 27 && /Nadi dosha stands/.test(flat19), `${rep.koota.total}/${rep.koota.adjusted}`);
+  check("Couple: Mangal Dosha in both charts is reported as balanced", flat19.includes("dosha samya"));
+  check("Couple: the 2011 wedding is shown through the Jupiter–Saturn double transit in both charts", (flat19.match(/double transit, the classical trigger/g) ?? []).length >= 2);
+  check("Couple: wedding day read as Monday, Shukla Ekadashi, Mrigashira", flat19.includes("Monday, Shukla Ekadashi, Moon in Mrigashira"));
+  check("Couple report is third person, with no undefined / NaN", !/undefined|NaN|\byou\b|\byour\b/i.test(flat19));
+  check("Couple report never forecasts divorce or a death", !/divorce|\bdeath|\bdie[sd]?\b|widow/i.test(flat19));
+  check("Couple report reads marriage and family only (no Intimacy layer)", !/intima|sexual|bedroom/i.test(flat19));
 }
 
 // ---------------------------------------------------------------------------

@@ -814,7 +814,238 @@ CHART canonical-delhi
        - The maraka (health-watch) planets are Venus; their sub-periods call for prevention, not alarm.
      summary: Sound health overall, with a few sensitive areas that respond well to routine and early care.
      summary: 10 areas in your chart deserve conscious handling rather than luck. Each one below comes with something practical to do about it, and none of them is a verdict.
-  == Part 7: Timing outlook
+  == Part 7: Children and progeny
+     # Supporting
+       - The 5th is the strongest house in the chart (Bhava Bala 9.47, rank 1).
+       - Sun, the 5th lord, is strong: the strongest planet by Shadbala (1.46×), exalted in the Navamsa.
+       - The 5th lord Sun sits in the 10th, a kendra — well placed.
+     # Opposing
+       - The 5th has SAV 26, below the average of 28.
+       - In D7, the lord of the D7 Lagna (Virgo), Mercury, is debilitated.
+       - Argala on the 5th from Jupiter is blocked by Ketu (Virodha Argala).
+       - The 5th is Leo, one of the signs Phaladeepika counts as sparing in children (fewer, or later).
+     # The children
+       The 5th (Leo) is empty; its lord is Sun. These describe the children's temperament:
+       - Sun: principled and self-respecting.
+       - Jupiter, the karaka, is moderate and sits in your 3rd; the children's own progress tracks its condition.
+     # Verdict: Good promise
+       Children are promised and come in due course; the bond with them is a source of satisfaction.
+       - Confidence: Medium on the promise of children. Low on the number of children, which a chart shows only loosely.
+     # Timing: past
+       - The Venus Mahadasha (1991–11), together with Chara Taurus (1998–06): Venus is the 2nd lord — a formative stretch for progeny matters.
+       - The Sun Mahadasha (2011–17): Sun is the 5th lord and in the D7 Lagna — a formative stretch for progeny matters.
+       - The Moon Mahadasha (from 2017) works on it through the 9th — fortune, belief, teachers, your father and long journeys.
+       - Moon–Jupiter (2020–21) was an active phase: Jupiter is the 9th lord and the karaka of children.
+     # Timing: now
+       - Two systems agree. Moon–Venus (the 2nd lord, to Mar 2027) and Chara Leo antardasha (the 5th house, Jan 2026 – Oct 2026) all point to progeny matters. Progeny matters: conception, childbirth or a milestone in a child's life. Medium confidence.
+     # Timing: ahead
+       - Moon–Sun (Mar 2027 – Sept 2027): Sun is the 5th lord and in the D7 Lagna — progeny matters: conception, childbirth or a milestone in a child's life.
+       - Mars–Jupiter (Feb 2029 – Jan 2030): Jupiter is the 9th lord and the karaka of children — progeny matters: conception, childbirth or a milestone in a child's life. Yogini Venus, the 2nd lord (2027–34) agrees.
+       - Mars–Venus (Aug 2032 – Oct 2033): Venus is the 2nd lord — progeny matters: conception, childbirth or a milestone in a child's life. Yogini Venus, the 2nd lord (2027–34) agrees.
+       - Mars–Sun (Oct 2033 – Feb 2034): Sun is the 5th lord and in the D7 Lagna — progeny matters: conception, childbirth or a milestone in a child's life. Yogini Venus, the 2nd lord (2027–34) agrees.
+       - The Mars Mahadasha (2027–34): Mars is not directly tied to this area, so it moves through sub-periods rather than the whole period.
+       - Jupiter transits Leo (the 5th) Oct 2026 – Jan 2027, Jun 2027 – Nov 2027 and Feb 2028 – Jul 2028: a supportive transit for this area.
+     summary: Children are promised and come in due course; the bond with them is a source of satisfaction.
+  == Part 8: Education and learning
+     # Supporting
+       - Jupiter, the 9th and 12th lord, aspects the 9th, protecting its own house.
+       - The 5th is the strongest house in the chart (Bhava Bala 9.47, rank 1).
+       - Sun, the 5th lord, is strong: the strongest planet by Shadbala (1.46×), exalted in the Navamsa.
+       - The 4th lord Moon sits in the 9th, a trikona — well placed.
+       - Venus, the 2nd and 7th lord, aspects the 4th.
+       - In Siddhamsa (D24, learning), the lord of the D24 4th (Gemini), Mercury, is exalted.
+       - The 5th lord Sun sits in the 10th, a kendra — well placed.
+       - Argala on the 9th comes from Sun, Venus and Rahu, unobstructed.
+       - Sun, the 5th lord, aspects the 4th.
+     # Opposing
+       - The 4th has SAV 24 — well below average.
+       - Saturn, the 10th and 11th lord, occupies the 9th.
+       - The 4th is among the weakest houses (Bhava Bala 5.06, rank 11 of 12).
+       - Rahu aspects the 4th.
+       - Ketu occupies the 4th, weak (in a great enemy's sign (Cancer), aspected by Sun and Mars).
+       - The 9th has SAV 21, the lowest in the chart — well below average.
+       - Mercury, the 3rd and 6th lord, occupies the 9th.
+       - The 5th has SAV 26, below the average of 28.
+       - In D24, the lord of the D24 Lagna (Pisces) falls in the 12th, a dusthana.
+       - Saturn occupies the D24 Lagna (Pisces).
+       - Mars, the Lagna lord (also 8th lord), aspects the 4th.
+       - Argala on the 5th from Jupiter is blocked by Ketu (Virodha Argala).
+     # Fields of study
+       The planets tied most closely to learning in your chart are Sun (the 5th lord, in the D24 Lagna), Moon (the 4th lord, in the 9th) and Jupiter (the 9th lord, the karaka of knowledge).
+       - Sun points to administration, political science, government service or medicine.
+       - Moon points to nursing, psychology, hospitality or the life sciences.
+       - Jupiter points to law, teaching, finance, philosophy or scripture.
+     # Verdict: Mixed promise
+       Education is uneven: real ability, but with interruptions, a change of direction or a qualification that takes longer than planned. Practical and self-directed learning often serves you better than the classroom.
+       - Confidence: Medium on the strength of education. Medium on the exact field.
+     # Timing: past
+       - The Venus Mahadasha (1991–11), together with Chara Taurus (1998–06): Venus is the 2nd lord and aspects the 4th — a formative stretch for learning.
+       - The Sun Mahadasha (2011–17), together with Chara Cancer (2012–19): Sun is the 5th lord and in the D24 Lagna — a formative stretch for learning.
+       - The Moon Mahadasha (from 2017) ties to the topic: Moon is the 4th lord and in the 9th.
+       - Moon–Moon (2017–18) was an active phase: Moon is the 4th lord and in the 9th.
+       - Moon–Jupiter (2020–21) was an active phase: Jupiter is the 9th lord and the karaka of knowledge.
+       - Moon–Mercury (2023–24) was a pressure phase: Mercury is in the 9th and the karaka of intellect but weak.
+       - Moon–Ketu (2024–25) was a pressure phase: Ketu is in the 4th but weak.
+     # Timing: now
+       - Three systems agree. Moon–Venus (the 2nd lord and aspects the 4th, to Mar 2027), Chara Leo antardasha (the 5th house, Jan 2026 – Oct 2026) and Yogini Mars, in the 9th (Dec 2025 – Aug 2026) all point to learning. Learning: study, a course, a degree, an exam or a qualification. High confidence.
+     # Timing: ahead
+       - Moon–Sun (Mar 2027 – Sept 2027): Sun is the 5th lord and in the D24 Lagna — learning: study, a course, a degree, an exam or a qualification. Chara Cancer antardasha (the 4th house, Oct 2026 – Jul 2027) agrees, and so does Yogini Mercury, in the 9th (Aug 2026 – Jun 2027).
+       - Mars–Mars (Sept 2027 – Feb 2028): Mars is in the 9th and aspects the 4th — learning: study, a course, a degree, an exam or a qualification. Chara Gemini antardasha (holding Jupiter, Jul 2027 – Apr 2028) agrees, and so does Yogini Venus, the 2nd lord (Jun 2027 – Oct 2028).
+       - Mars–Jupiter (Feb 2029 – Jan 2030): Jupiter is the 9th lord and the karaka of knowledge — learning: study, a course, a degree, an exam or a qualification. Yogini Venus, the 2nd lord (2027–34) agrees.
+       - Mars–Saturn (Jan 2030 – Mar 2031): Saturn is in the 9th and in the D24 Lagna — learning: study, a course, a degree, an exam or a qualification. Yogini Sun, the 5th lord (Jul 2030 – Dec 2030) agrees.
+       - Mars–Mercury (Mar 2031 – Mar 2032): Mercury is in the 9th and the karaka of intellect — study under strain: interruptions, a change of course or exams that need extra effort. Yogini Mars, in the 9th (Jul 2031 – Apr 2032) agrees.
+       - The Mars Mahadasha (2027–34): Mars is in the 9th and aspects the 4th, and its condition is moderate, so this area matures and steadies.
+       - Oct 2026 – Jan 2027 and Oct 2027 – Nov 2027: Saturn in Pisces aspects Sagittarius while Jupiter in Leo aspects Sagittarius — a double transit on the 9th, the classical trigger for events in this area.
+       - Ketu enters Cancer (the 4th) on 5 Dec 2026: an 18-month spell of detachment or loss of interest in this area.
+     summary: Education is uneven: real ability, but with interruptions, a change of direction or a qualification that takes longer than planned. Practical and self-directed learning often serves you better than the classroom.
+  == Part 9: Siblings, courage and initiative
+     # Supporting
+       - The 3rd is among the strongest houses (Bhava Bala 8.54, rank 2 of 12).
+       - The 3rd lord Mercury sits in the 9th, a trikona — well placed.
+       - Argala on the 3rd comes from Ketu, unobstructed.
+       - Jupiter in the 3rd favours younger siblings and the bond with them.
+       - The 11th has SAV 32 — well above the average of 28.
+       - The 11th lord Saturn sits in the 9th, a trikona — well placed.
+       - Argala on the 11th comes from Moon, Mars, Mercury and Saturn. Only Sun, Venus and Rahu obstruct it.
+       - The Bhratrikaraka Sun is strong (the strongest planet by Shadbala (1.46×), exalted in the Navamsa).
+       - The 3rd lord Mercury and the 11th lord Saturn sit together — elder and younger siblings bound up with each other.
+       - Jupiter aspects the 11th, protecting the bond with elder siblings.
+     # Opposing
+       - The 3rd has SAV 24 — well below average.
+       - The 11th is among the weakest houses (Bhava Bala 6.05, rank 10 of 12).
+       - Mars occupies the D3 Lagna (Sagittarius).
+       - Moon, Mars, Mercury and Saturn aspect the 3rd, adding friction with younger siblings.
+       - Saturn aspects the 11th, adding friction with elder siblings.
+     # Courage and initiative
+       - Jupiter in the 3rd makes your courage more diplomatic than combative.
+       - The 3rd house as a whole is strong — effort pays off, and you write, speak or travel short distances to good effect.
+     # Verdict: Good promise
+       Sibling bonds are good on the whole and helpful when it matters.
+       - Confidence: Medium on the sibling bond. Low on the number of siblings.
+     # Timing: past
+       - The Sun Mahadasha (2011–17): Sun is the Bhratrikaraka and in the D3 6th — a demanding stretch for sibling matters.
+       - The Moon Mahadasha (from 2017) works on it through the 9th — fortune, belief, teachers, your father and long journeys.
+       - Moon–Mars (2018–19) was an active phase: Mars is the karaka of siblings and in the D3 Lagna.
+       - Moon–Saturn (2021–23) was an active phase: Saturn is the 11th lord and aspects the 3rd.
+       - Moon–Mercury (2023–24) was an active phase: Mercury is the 3rd lord and aspects the 3rd.
+     # Timing: now
+       - The running sub-period, Moon–Venus (to Mar 2027), is not tied to this topic, though Yogini Mars, the karaka of siblings (Dec 2025 – Aug 2026) touches it. A quieter phase for this area.
+     # Timing: ahead
+       - Moon–Sun (Mar 2027 – Sept 2027): Sun is the Bhratrikaraka and in the D3 6th — sibling strain: distance, a disagreement or a sibling needing support. Yogini Mercury, the 3rd lord (Aug 2026 – Jun 2027) agrees.
+       - Mars–Mars (Sept 2027 – Feb 2028): Mars is the karaka of siblings and in the D3 Lagna — sibling matters: closeness, a joint venture or a sibling's milestone. Chara Gemini antardasha (the 3rd house, Jul 2027 – Apr 2028) agrees.
+       - Mars–Jupiter (Feb 2029 – Jan 2030): Jupiter is in the 3rd — sibling matters: closeness, a joint venture or a sibling's milestone.
+       - Mars–Saturn (Jan 2030 – Mar 2031): Saturn is the 11th lord and aspects the 3rd — sibling matters: closeness, a joint venture or a sibling's milestone. Chara Aquarius antardasha (the 11th house, Jul 2030 – Apr 2031) agrees, and so does Yogini Sun, the Bhratrikaraka (Jul 2030 – Dec 2030).
+       - Mars–Mercury (Mar 2031 – Mar 2032): Mercury is the 3rd lord and aspects the 3rd — sibling matters: closeness, a joint venture or a sibling's milestone. Chara Capricorn antardasha (holding Sun, Apr 2031 – Jan 2032) agrees, and so does Yogini Mars, the karaka of siblings (Jul 2031 – Apr 2032).
+       - The Mars Mahadasha (2027–34): Mars is the karaka of siblings and in the D3 Lagna, and its condition is moderate, so this area matures and steadies.
+       - Dec 2028 – Mar 2029 and from Oct 2029: Saturn in Aries aspects Gemini while Jupiter in Libra aspects Gemini — a double transit on the 3rd, the classical trigger for events in this area.
+       - Ketu enters Gemini (the 3rd) on 23 Jun 2028: an 18-month spell of detachment or loss of interest in this area.
+     summary: Sibling bonds are good on the whole and helpful when it matters.
+  == Part 10: Parents — mother and father
+     # Supporting
+       - Jupiter, the 9th and 12th lord, aspects the 9th, protecting its own house.
+       - The Sun, the karaka of the father, is strong: the strongest planet by Shadbala (1.46×), exalted in the Navamsa.
+       - The 4th lord Moon sits in the 9th, a trikona — well placed.
+       - Argala on the 9th comes from Sun, Venus and Rahu, unobstructed.
+       - Venus, the 2nd and 7th lord, aspects the 4th.
+       - In Dwadasamsa (D12, parents), the lord of the D12 9th (Virgo), Mercury, is in its own sign.
+       - Jupiter occupies the D12 9th (Virgo).
+       - Sun, the 5th lord, aspects the 4th.
+     # Opposing
+       - Saturn, the 10th and 11th lord, occupies the 9th.
+       - The 4th has SAV 24 — well below average.
+       - The 9th has SAV 21, the lowest in the chart — well below average.
+       - Mercury, the 3rd and 6th lord, occupies the 9th.
+       - The 4th is among the weakest houses (Bhava Bala 5.06, rank 11 of 12).
+       - Rahu aspects the 4th.
+       - Ketu occupies the 4th, weak (in a great enemy's sign (Cancer), aspected by Sun and Mars).
+       - Moon, the 4th lord, occupies the 9th.
+     # Mother: Weak promise
+       Read from the 4th (Cancer), the Moon (also the Matrikaraka).
+       - The 4th lord Moon sits in the 9th, a trikona — well placed.
+       - Venus, the 2nd and 7th lord, aspects the 4th.
+       - The 4th has SAV 24 — well below average.
+       - The 4th is among the weakest houses (Bhava Bala 5.06, rank 11 of 12).
+     # Father: Good promise
+       Read from the 9th (Sagittarius), the Sun and the Pitrikaraka Jupiter.
+       - Jupiter, the 9th and 12th lord, aspects the 9th, protecting its own house.
+       - The Sun, the karaka of the father, is strong: the strongest planet by Shadbala (1.46×), exalted in the Navamsa.
+       - Saturn, the 10th and 11th lord, occupies the 9th.
+       - The 9th has SAV 21, the lowest in the chart — well below average.
+     # Verdict: Mixed promise
+       With your mother: a bond that asks for patience; distance, her health or responsibilities weigh on it. With your father: a good relationship, and his guidance when it matters.
+       - Confidence: Low on the overall picture. Medium on each parent taken separately.
+     # Timing: past
+       - Mother: The Moon Mahadasha (from 2017) ties to the topic: Moon is the 4th lord and the karaka of the mother.
+       - Mother: Moon–Moon (2017–18) was an active phase: Moon is the 4th lord and the karaka of the mother.
+       - Mother: Moon–Ketu (2024–25) was a pressure phase: Ketu is in the 4th and in the D12 4th but weak.
+       - Father: The Sun Mahadasha (2011–17): Sun is the karaka of the father — a formative stretch for time with your father.
+       - Father: The Moon Mahadasha (from 2017) ties to the topic: Moon is in the 9th.
+       - Father: Moon–Mars (2018–19, overlapping the Sade Sati peak) was a pressure phase: Mars is in the 9th and in the D12 12th but weak.
+     # Timing: now
+       - Mother: The running sub-period, Moon–Venus (to Mar 2027), is not tied to this topic; the Mahadasha lord Moon (the 4th lord and the karaka of the mother) keeps it in the background. A quieter phase for this area.
+       - Father: The running sub-period, Moon–Venus (to Mar 2027), is not tied to this topic; the Mahadasha lord Moon (in the 9th) keeps it in the background, though Yogini Mars, in the 9th (Dec 2025 – Aug 2026) touches it. A quieter phase for this area.
+     # Timing: ahead
+       - Mother: Mars–Ketu (Mar 2032 – Aug 2032): Ketu is in the 4th and in the D12 4th — your mother needs more of your time and care. Chara Sagittarius antardasha (holding Moon, Jan 2032 – Oct 2032) agrees.
+       - Mother: Mars–Moon (Feb 2034 – Sept 2034): Moon is the 4th lord and the karaka of the mother — time with your mother: closeness, her support, or a shared home.
+       - Mother: The Mars Mahadasha (2027–34): Mars is not directly tied to this area, so it moves through sub-periods rather than the whole period.
+       - Father: Moon–Sun (Mar 2027 – Sept 2027): Sun is the karaka of the father — time with your father: his guidance, support or a shared undertaking. Yogini Mercury, in the 9th (Aug 2026 – Jun 2027) agrees.
+       - Father: Mars–Mars (Sept 2027 – Feb 2028): Mars is in the 9th and in the D12 12th — your father needs more of your time and care, or the relationship is tested. Chara Gemini antardasha (holding Jupiter, Jul 2027 – Apr 2028) agrees.
+       - Father: Mars–Jupiter (Feb 2029 – Jan 2030): Jupiter is the 9th lord and the Pitrikaraka — time with your father: his guidance, support or a shared undertaking.
+       - Mother: Ketu enters Cancer (the 4th) on 5 Dec 2026: an 18-month spell of detachment or loss of interest in this area.
+       - Father: Oct 2026 – Jan 2027 and Oct 2027 – Nov 2027: Saturn in Pisces aspects Sagittarius while Jupiter in Leo aspects Sagittarius — a double transit on the 9th, the classical trigger for events in this area.
+       - Father: Rahu enters Sagittarius (the 9th) on 23 Jun 2028: an 18-month spell of intensity, ambition and outside influence on this area.
+     summary: With your mother: a bond that asks for patience; distance, her health or responsibilities weigh on it. With your father: a good relationship, and his guidance when it matters.
+  == Part 11: Spirituality, dharma and the inner life
+     # Supporting
+       - Jupiter, the 9th and 12th lord, aspects the 9th, protecting its own house.
+       - Argala on the 9th comes from Sun, Venus and Rahu, unobstructed.
+       - Pravrajya (Sanyasa) Yoga forms — 4 planets gather in one sign, the classical renunciation pattern.
+       - The 5th is the strongest house in the chart (Bhava Bala 9.47, rank 1).
+       - Sun, the 5th lord, is strong: the strongest planet by Shadbala (1.46×), exalted in the Navamsa.
+       - Ketu in the 4th turns the mind toward the subtle and the hidden.
+       - Saturn joins the Moon — a sober, detached mind that turns inward under pressure.
+       - The 5th lord Sun sits in the 10th, a kendra — well placed.
+     # Opposing
+       - Saturn, the 10th and 11th lord, occupies the 9th.
+       - The 9th has SAV 21, the lowest in the chart — well below average.
+       - Mercury, the 3rd and 6th lord, occupies the 9th.
+       - The 12th has SAV 23 — well below average.
+       - Rahu and Ketu occupy the D20 Lagna (Cancer).
+       - In D20, the lord of the D20 9th (Pisces), Jupiter, is debilitated.
+       - Moon, the 4th lord, occupies the 9th.
+       - Mars, the Lagna lord (also 8th lord), occupies the 9th.
+       - Ketu aspects the 12th.
+       - In D20, the lord of the D20 Lagna (Cancer) falls in the 8th, a dusthana.
+       - Argala on the 12th from Jupiter, Sun, Venus and Rahu is blocked by Moon, Mars, Mercury and Saturn (Virodha Argala).
+       - The 5th has SAV 26, below the average of 28.
+     # Ishta Devata: Lakshmi
+       Your Karakamsa (the Atmakaraka Saturn in the Navamsa) is Scorpio; the 12th from it, Libra, shows the deity of liberation. No planet occupies it in the Navamsa, so its lord Venus decides.
+       - Venus points to Lakshmi (Jaimini Upadesa Sutras 1.2); its avatara of Vishnu is Parashurama (BPHS Ch. 2), a form many families worship through.
+       - This is the deity the tradition recommends for one's own inner practice — not a family or temple deity, which the chart does not override.
+     # Verdict: Mixed promise
+       Spirituality comes in phases — intense in some periods, set aside in others. A practice you return to matters more than a dramatic turn.
+       - Confidence: Medium on the strength of the spiritual signature.
+     # Timing: past
+       - The Sun Mahadasha (2011–17), together with Chara Cancer (2012–19): Sun is the 5th lord — a formative stretch for a spiritual pull.
+       - The Moon Mahadasha (from 2017) ties to the topic: Moon is in the 9th.
+       - Moon–Jupiter (2020–21) was an active phase: Jupiter is the 9th lord and the 12th lord.
+       - Moon–Saturn (2021–23) was a pressure phase: Saturn is in the 9th and in the D20 6th but weak.
+       - Moon–Mercury (2023–24) was a pressure phase: Mercury is in the 9th and in the D20 Lagna but weak.
+       - Moon–Ketu (2024–25) was a pressure phase: Ketu is the karaka of moksha and in the D20 Lagna but weak.
+     # Timing: now
+       - Two systems agree. Chara Leo antardasha (the 5th house, Jan 2026 – Oct 2026) and Yogini Mars, in the 9th (Dec 2025 – Aug 2026) all point to a spiritual pull. A spiritual pull: pilgrimage, scripture, a teacher or a practice. Medium confidence.
+     # Timing: ahead
+       - Moon–Sun (Mar 2027 – Sept 2027): Sun is the 5th lord — a spiritual pull: pilgrimage, scripture, a teacher or a practice. Chara Cancer antardasha (holding Ketu, Oct 2026 – Jul 2027) agrees, and so does Yogini Mercury, in the 9th (Aug 2026 – Jun 2027).
+       - Mars–Mars (Sept 2027 – Feb 2028): Mars is in the 9th — a spiritual pull: pilgrimage, scripture, a teacher or a practice. Chara Gemini antardasha (holding Jupiter, Jul 2027 – Apr 2028) agrees.
+       - Mars–Jupiter (Feb 2029 – Jan 2030): Jupiter is the 9th lord and the 12th lord — a spiritual pull: pilgrimage, scripture, a teacher or a practice.
+       - Mars–Saturn (Jan 2030 – Mar 2031): Saturn is in the 9th and in the D20 6th — inner unrest: questioning old beliefs, a crisis of meaning that leads somewhere new. Yogini Sun, the 5th lord (Jul 2030 – Dec 2030) agrees.
+       - Mars–Mercury (Mar 2031 – Mar 2032): Mercury is in the 9th and in the D20 Lagna — inner unrest: questioning old beliefs, a crisis of meaning that leads somewhere new. Yogini Mars, in the 9th (Jul 2031 – Apr 2032) agrees.
+       - The Mars Mahadasha (2027–34): Mars is in the 9th, and its condition is moderate, so this area matures and steadies.
+       - Oct 2026 – Jan 2027 and Oct 2027 – Nov 2027: Saturn in Pisces aspects Sagittarius while Jupiter in Leo aspects Sagittarius — a double transit on the 9th, the classical trigger for events in this area.
+       - Jun 2026 – Oct 2026 and Jan 2027 – Jun 2027 and Nov 2027 – Feb 2028: Saturn transits Pisces while Jupiter in Cancer aspects Pisces — a double transit on the 12th, the classical trigger for events in this area.
+       - Rahu enters Sagittarius (the 9th) on 23 Jun 2028: an 18-month spell of intensity, ambition and outside influence on this area.
+     summary: Spirituality comes in phases — intense in some periods, set aside in others. A practice you return to matters more than a dramatic turn.
+  == Part 12: Timing outlook
      # Now: Moon – Venus – Jupiter
        Moon Mahadasha Sept 2017 – Sept 2027; Venus Antardasha Jul 2025 – Mar 2027; Jupiter Pratyantardasha to Aug 2026; Mercury Sookshma to Jun 2026. Cross-check: Yogini Ulka–Bhramari · Chara Virgo–Leo.
        - Main period — Moon rules your 4th, sits in your 9th in an enemy's sign at 0.82×, and is a functional neutral for your Lagna. Receptivity is high, and so is impressionability.
@@ -1734,7 +1965,201 @@ CHART pune-yoga-dense
        - The maraka (health-watch) planets are Jupiter and Sun; their sub-periods call for prevention, not alarm.
      summary: Health is reasonable but uneven: the sensitive areas below need regular attention, and stress shows in the body.
      summary: 10 areas in your chart deserve conscious handling rather than luck. Each one below comes with something practical to do about it, and none of them is a verdict.
-  == Part 7: Timing outlook
+  == Part 7: Children and progeny
+     # Supporting
+       - The 5th lord Mercury sits in the 1st, a trikona — well placed.
+       - Jupiter, the 2nd and 11th lord, aspects the 5th.
+       - The 5th lord Mercury and the Lagna lord Saturn are together — the self and progeny linked.
+     # Opposing
+       - Mercury, the 5th and 8th lord, is weak: in an enemy's sign (Aquarius), below its Shadbala requirement (0.95×), at a sign junction (0.5° Aquarius).
+       - The 5th has SAV 24 — well below average.
+       - Jupiter, the karaka of children, is weak: in a great enemy's sign (Libra), the weakest planet by Shadbala (0.82×).
+       - The 5th is Gemini, one of the signs Phaladeepika counts as sparing in children (fewer, or later).
+       - Counted from Jupiter, the 5th (Aquarius) holds Sun, Moon, Mars, Mercury and Saturn.
+       - Rahu occupies the D7 Lagna (Taurus).
+     # The children
+       The 5th (Gemini) is empty; its lord is Mercury. These describe the children's temperament:
+       - Mercury: bright and quick-witted.
+       - Jupiter, the karaka, is weak and sits in your 9th; the children's own progress tracks its condition.
+     # Verdict: Mixed promise
+       Children are promised, but with delay or effort. Timing matters, and so does health care before and during conception; the periods below are when it opens.
+       - Confidence: Medium on the promise of children. Low on the number of children, which a chart shows only loosely.
+     # Timing: past
+       - The Jupiter Mahadasha (2004–20): Jupiter is the 2nd lord and in the 9th — a demanding stretch for progeny matters.
+       - Saturn–Mercury (2023–26, overlapping the Sade Sati peak) was a pressure phase: Mercury is the 5th lord but weak.
+     # Timing: now
+       - The running sub-period, Saturn–Ketu (to Jul 2027), is not tied to this topic, though Chara Gemini dasha (the 5th house, 2022–30) touches it. A quieter phase for this area.
+     # Timing: ahead
+       - Saturn–Venus (Jul 2027 – Sept 2030): Venus is the 9th lord and in the 2nd — progeny matters: conception, childbirth or a milestone in a child's life. Chara Gemini dasha (the 5th house, 2022–30) agrees, and so does Yogini Jupiter, the 2nd lord (Dec 2028 – Mar 2029).
+       - The Mercury Mahadasha (2039–56): Mercury is the 5th lord, and its condition is weak, so this area is tested.
+       - Dec 2028 – Mar 2029 and from Oct 2029: Saturn in Aries aspects Gemini while Jupiter in Libra aspects Gemini — a double transit on the 5th, the classical trigger for events in this area.
+       - Ketu enters Gemini (the 5th) on 23 Jun 2028: an 18-month spell of detachment or loss of interest in this area.
+     summary: Children are promised, but with delay or effort. Timing matters, and so does health care before and during conception; the periods below are when it opens.
+  == Part 8: Education and learning
+     # Supporting
+       - Venus, the yogakaraka (4th and 9th lord), is strong: exalted (Pisces), Shadbala 1.12×.
+       - Budhaditya Yoga forms — a classical yoga of learning.
+       - In Siddhamsa (D24, learning), the lord of the D24 5th (Sagittarius), Jupiter, is in its moolatrikona.
+       - The 5th lord Mercury sits in the 1st, a trikona — well placed.
+       - Jupiter, the 2nd and 11th lord, aspects the 5th.
+       - Jupiter, the 2nd and 11th lord, occupies the 9th, weak (in a great enemy's sign (Libra), the weakest planet by Shadbala (0.82×)).
+       - Argala on the 9th comes from Rahu, unobstructed.
+       - Jupiter occupies the D24 5th (Sagittarius).
+     # Opposing
+       - Mars, the 3rd and 10th lord, aspects the 4th.
+       - Mercury, the 5th and 8th lord, is weak: in an enemy's sign (Aquarius), below its Shadbala requirement (0.95×), at a sign junction (0.5° Aquarius).
+       - Mercury, the karaka of intellect, is weak: in an enemy's sign (Aquarius), below its Shadbala requirement (0.95×), at a sign junction (0.5° Aquarius).
+       - Jupiter, the karaka of knowledge, is weak: in a great enemy's sign (Libra), the weakest planet by Shadbala (0.82×).
+       - The 4th is among the weakest houses (Bhava Bala 5.81, rank 11 of 12).
+       - Rahu aspects the 4th.
+       - The 4th has SAV 27, below the average of 28.
+       - Ketu occupies the 4th.
+       - The 5th has SAV 24 — well below average.
+       - Argala on the 4th from Venus is blocked by Sun, Moon, Mars, Mercury and Saturn (Virodha Argala).
+       - Counted from the Moon, the 4th (Taurus) holds Ketu.
+       - In D24, the lord of the D24 4th (Scorpio) falls in the 8th, a dusthana.
+     # Fields of study
+       The planets tied most closely to learning in your chart are Jupiter (the 2nd lord, in the 9th), Venus (the 4th lord, the 9th lord) and Mercury (the 5th lord, the karaka of intellect).
+       - Jupiter points to law, teaching, finance, philosophy or scripture.
+       - Venus points to the arts, design, music, media or fashion.
+       - Mercury points to commerce, mathematics, accounting, languages or computing.
+     # Verdict: Weak promise
+       Formal education is the harder road for you, with breaks or obstacles. Learning still comes, often through work, mentors and practice rather than through degrees.
+       - Confidence: Medium on the strength of education. Medium on the exact field.
+     # Timing: past
+       - The Jupiter Mahadasha (2004–20), together with Chara Taurus (2011–22): Jupiter is the 2nd lord and in the 9th — a demanding stretch for learning.
+       - The Saturn Mahadasha (from 2020) works on it through the 1st — your body, your temperament and how you come across.
+       - Saturn–Mercury (2023–26, overlapping the Sade Sati peak) was a pressure phase: Mercury is the 5th lord and the karaka of intellect but weak.
+     # Timing: now
+       - Two systems agree. Saturn–Ketu (in the 4th, to Jul 2027) and Chara Gemini dasha (the 5th house, 2022–30) all point to learning. Learning: study, a course, a degree, an exam or a qualification. Medium confidence.
+     # Timing: ahead
+       - Saturn–Venus (Jul 2027 – Sept 2030): Venus is the 4th lord and the 9th lord — learning: study, a course, a degree, an exam or a qualification. Chara Taurus antardasha (the 4th house, Nov 2028 – Jul 2029) agrees, and so does Yogini Jupiter, the 2nd lord (Dec 2028 – Mar 2029).
+       - The Mercury Mahadasha (2039–56): Mercury is the 5th lord and the karaka of intellect, and its condition is weak, so this area is tested.
+       - Nov 2027 – Feb 2028: Saturn in Pisces aspects Taurus while Jupiter in Virgo aspects Taurus — a double transit on the 4th, the classical trigger for events in this area.
+       - Dec 2028 – Mar 2029 and from Oct 2029: Saturn in Aries aspects Libra while Jupiter transits Libra — a double transit on the 9th, the classical trigger for events in this area.
+     summary: Formal education is the harder road for you, with breaks or obstacles. Learning still comes, often through work, mentors and practice rather than through degrees.
+  == Part 9: Siblings, courage and initiative
+     # Supporting
+       - The 3rd has SAV 30 — well above the average of 28.
+       - The 3rd lord Mars sits in the 1st, a trikona — well placed.
+       - Argala on the 3rd comes from Ketu, Sun, Moon, Mars, Mercury and Saturn. Only Venus obstructs it.
+       - The 11th has SAV 45, the highest in the chart — well above the average of 28.
+       - The 11th lord Jupiter sits in the 9th, a trikona — well placed.
+       - Jupiter aspects the 3rd, protecting the bond with younger siblings.
+       - Jupiter occupies the D3 Lagna (Gemini).
+     # Opposing
+       - Jupiter, the 2nd and 11th lord, is weak: in a great enemy's sign (Libra), the weakest planet by Shadbala (0.82×).
+       - In D3, the lord of the D3 3rd (Leo), Sun, is debilitated.
+       - Saturn occupies the D3 Lagna (Gemini).
+       - Argala on the 11th from Venus and Jupiter is blocked by Rahu, Sun, Moon, Mars, Mercury and Saturn (Virodha Argala).
+       - Saturn aspects the 3rd, adding friction with younger siblings.
+     # Courage and initiative
+       - The 3rd house as a whole is strong — effort pays off, and you write, speak or travel short distances to good effect.
+     # Verdict: Good promise
+       Sibling bonds are good on the whole and helpful when it matters.
+       - Confidence: Low on the sibling bond. Low on the number of siblings.
+     # Timing: past
+       - The Jupiter Mahadasha (2004–20), together with Chara Aries (2001–11): Jupiter is the 11th lord and in the D3 Lagna — a demanding stretch for sibling matters.
+       - The Saturn Mahadasha (from 2020) ties to the topic: Saturn is in the D3 Lagna and aspects the 3rd.
+     # Timing: now
+       - The running sub-period, Saturn–Ketu (to Jul 2027), is not tied to this topic; the Mahadasha lord Saturn (in the D3 Lagna and aspects the 3rd) keeps it in the background, though Yogini Saturn, in the D3 Lagna (May 2026 – Jul 2026) touches it. A quieter phase for this area.
+     # Timing: ahead
+       - Saturn–Moon (Aug 2031 – Mar 2033): Moon is the Bhratrikaraka and in the D3 Lagna — sibling strain: distance, a disagreement or a sibling needing support. Yogini Mars, the 3rd lord (2031–35) agrees.
+       - Saturn–Mars (Mar 2033 – Apr 2034): Mars is the 3rd lord and the karaka of siblings — sibling matters: closeness, a joint venture or a sibling's milestone. Yogini Mars, the 3rd lord (2031–35) agrees.
+       - The Mercury Mahadasha (2039–56): Mercury is not directly tied to this area, so it moves through sub-periods rather than the whole period.
+       - Jun 2027 – Oct 2027 and Feb 2028 – Jul 2028 and Dec 2028 – Mar 2029: Saturn transits Aries while Jupiter in Leo aspects Aries — a double transit on the 3rd, the classical trigger for events in this area.
+     summary: Sibling bonds are good on the whole and helpful when it matters.
+  == Part 10: Parents — mother and father
+     # Supporting
+       - Venus, the yogakaraka (4th and 9th lord), is strong: exalted (Pisces), Shadbala 1.12×.
+       - Argala on the 9th comes from Rahu, unobstructed.
+       - Jupiter, the 2nd and 11th lord, occupies the 9th, weak (in a great enemy's sign (Libra), the weakest planet by Shadbala (0.82×)).
+       - The Matrikaraka Saturn is strong (in its moolatrikona (Aquarius), Shadbala 1.27×).
+       - The Pitrikaraka Venus is strong (exalted (Pisces), Shadbala 1.12×).
+       - Counted from the Sun, the 9th (Libra) holds Jupiter.
+     # Opposing
+       - Mars, the 3rd and 10th lord, aspects the 4th.
+       - The 4th is among the weakest houses (Bhava Bala 5.81, rank 11 of 12).
+       - Rahu aspects the 4th.
+       - The 4th has SAV 27, below the average of 28.
+       - Ketu occupies the 4th.
+       - The 9th has SAV 25, below the average of 28.
+       - Argala on the 4th from Venus is blocked by Sun, Moon, Mars, Mercury and Saturn (Virodha Argala).
+       - Counted from the Moon, the 4th (Taurus) holds Ketu.
+     # Mother: Weak promise
+       Read from the 4th (Taurus), the Moon and the Matrikaraka Saturn.
+       - Venus, the yogakaraka (4th and 9th lord), is strong: exalted (Pisces), Shadbala 1.12×.
+       - The Matrikaraka Saturn is strong (in its moolatrikona (Aquarius), Shadbala 1.27×).
+       - Mars, the 3rd and 10th lord, aspects the 4th.
+       - The 4th is among the weakest houses (Bhava Bala 5.81, rank 11 of 12).
+     # Father: Strong promise
+       Read from the 9th (Libra), the Sun and the Pitrikaraka Venus.
+       - Venus, the yogakaraka (4th and 9th lord), is strong: exalted (Pisces), Shadbala 1.12×.
+       - Argala on the 9th comes from Rahu, unobstructed.
+       - The 9th has SAV 25, below the average of 28.
+       - Pitru Dosha forms but is cancelled (Jupiter joins or aspects the 9th; the 9th lord Venus is exalted).
+     # Verdict: Mixed promise
+       With your mother: a bond that asks for patience; distance, her health or responsibilities weigh on it. With your father: a supportive, respected and fortunate father, and a strong inheritance of values.
+       - Confidence: Medium on the overall picture. High on each parent taken separately.
+     # Timing: past
+       - Mother: The Saturn Mahadasha (from 2020) ties to the topic: Saturn is the Matrikaraka.
+       - Father: The Jupiter Mahadasha (2004–20): Jupiter is in the 9th — a demanding stretch for time with your father.
+     # Timing: now
+       - Mother: Two systems agree. Saturn–Ketu (in the 4th, to Jul 2027) and Yogini Saturn, the Matrikaraka (May 2026 – Jul 2026) all point to time with your mother. Time with your mother: closeness, her support, or a shared home. Medium confidence.
+       - Father: The running sub-period, Saturn–Ketu (to Jul 2027), is not tied to this topic. A quieter phase for this area.
+     # Timing: ahead
+       - Mother: Saturn–Venus (Jul 2027 – Sept 2030): Venus is the 4th lord — time with your mother: closeness, her support, or a shared home. Chara Taurus antardasha (the 4th house, Nov 2028 – Jul 2029) agrees.
+       - Mother: Saturn–Moon (Aug 2031 – Mar 2033): Moon is the karaka of the mother — your mother needs more of your time and care.
+       - Mother: The Mercury Mahadasha (2039–56): Mercury is not directly tied to this area, so it moves through sub-periods rather than the whole period.
+       - Father: Saturn–Venus (Jul 2027 – Sept 2030): Venus is the 9th lord and the Pitrikaraka — time with your father: his guidance, support or a shared undertaking. Yogini Jupiter, in the 9th (Dec 2028 – Mar 2029) agrees.
+       - Father: Saturn–Sun (Sept 2030 – Aug 2031): Sun is the karaka of the father — time with your father: his guidance, support or a shared undertaking. Yogini Jupiter, in the 9th (2028–31) agrees.
+       - Father: The Mercury Mahadasha (2039–56): Mercury is not directly tied to this area, so it moves through sub-periods rather than the whole period.
+       - Mother: Nov 2027 – Feb 2028: Saturn in Pisces aspects Taurus while Jupiter in Virgo aspects Taurus — a double transit on the 4th, the classical trigger for events in this area.
+       - Father: Dec 2028 – Mar 2029 and from Oct 2029: Saturn in Aries aspects Libra while Jupiter transits Libra — a double transit on the 9th, the classical trigger for events in this area.
+     summary: With your mother: a bond that asks for patience; distance, her health or responsibilities weigh on it. With your father: a supportive, respected and fortunate father, and a strong inheritance of values.
+  == Part 11: Spirituality, dharma and the inner life
+     # Supporting
+       - Venus, the yogakaraka (4th and 9th lord), is strong: exalted (Pisces), Shadbala 1.12×.
+       - Saturn, the Lagna lord (also 12th lord), is strong: in its moolatrikona (Aquarius), Shadbala 1.27×, in its own sign in the Navamsa.
+       - Argala on the 9th comes from Rahu, unobstructed.
+       - Pravrajya (Sanyasa) Yoga forms — 5 planets gather in one sign, the classical renunciation pattern.
+       - Jupiter, the 2nd and 11th lord, occupies the 9th, weak (in a great enemy's sign (Libra), the weakest planet by Shadbala (0.82×)).
+       - The 12th is among the strongest houses (Bhava Bala 8.10, rank 2 of 12).
+       - The 12th lord Saturn sits in the 1st, a trikona — well placed.
+       - Argala on the 12th comes from Sun, Moon, Mars, Mercury, Saturn and Rahu. Only Jupiter and Venus obstruct it.
+       - Jupiter in the 12th from the Karakamsa (Aries) — Jaimini's house of emancipation is well occupied.
+       - Ketu in the 4th turns the mind toward the subtle and the hidden.
+       - Saturn joins the Moon — a sober, detached mind that turns inward under pressure.
+       - Venus occupies the D20 5th (Aquarius).
+     # Opposing
+       - Jupiter, the karaka of dharma and the guru, is weak: in a great enemy's sign (Libra), the weakest planet by Shadbala (0.82×).
+       - The 12th has SAV 18, the lowest in the chart — well below average.
+       - Rahu and Ketu occupy the D20 5th (Aquarius).
+       - The 9th has SAV 25, below the average of 28.
+       - Mercury, the 5th and 8th lord, is weak: in an enemy's sign (Aquarius), below its Shadbala requirement (0.95×), at a sign junction (0.5° Aquarius).
+       - The 5th has SAV 24 — well below average.
+       - Ketu aspects the 12th.
+       - Mars occupies the D20 9th (Gemini).
+     # Ishta Devata: Sambasiva (Shiva with Parvati)
+       Your Karakamsa (the Atmakaraka Sun in the Navamsa) is Taurus; the 12th from it, Aries, shows the deity of liberation. Jupiter occupies it in the Navamsa.
+       - Jupiter points to Sambasiva (Shiva with Parvati) (Jaimini Upadesa Sutras 1.2); its avatara of Vishnu is Vamana (BPHS Ch. 2), a form many families worship through.
+       - This is the deity the tradition recommends for one's own inner practice — not a family or temple deity, which the chart does not override.
+     # Verdict: Good promise
+       Faith and practice come naturally; a teacher or a tradition plays a real part in your life, especially in its second half.
+       - Confidence: Medium on the strength of the spiritual signature.
+     # Timing: past
+       - The Jupiter Mahadasha (2004–20), together with Chara Taurus (2011–22): Jupiter is in the 9th and the karaka of dharma — a demanding stretch for a spiritual pull.
+       - The Saturn Mahadasha (from 2020) ties to the topic: Saturn is the 12th lord.
+       - Saturn–Mercury (2023–26, overlapping the Sade Sati peak) was a pressure phase: Mercury is the 5th lord but weak.
+     # Timing: now
+       - Three systems agree. Saturn–Ketu (the karaka of moksha and in the D20 5th, to Jul 2027), Chara Capricorn antardasha (the 12th house, Mar 2026 – Nov 2026) and Yogini Saturn, the 12th lord (May 2026 – Jul 2026) all point to a spiritual pull. A spiritual pull: pilgrimage, scripture, a teacher or a practice. High confidence.
+     # Timing: ahead
+       - Saturn–Venus (Jul 2027 – Sept 2030): Venus is the 9th lord and in the D20 5th — a spiritual pull: pilgrimage, scripture, a teacher or a practice. Chara Taurus antardasha (holding Ketu, Nov 2028 – Jul 2029) agrees, and so does Yogini Jupiter, in the 9th (Dec 2028 – Mar 2029).
+       - The Mercury Mahadasha (2039–56): Mercury is the 5th lord, and its condition is weak, so this area is tested.
+       - Dec 2028 – Mar 2029 and from Oct 2029: Saturn in Aries aspects Libra while Jupiter transits Libra — a double transit on the 9th, the classical trigger for events in this area.
+       - Jul 2028 – Dec 2028 and Mar 2029 – Aug 2029: Saturn in Aries aspects Capricorn while Jupiter in Virgo aspects Capricorn — a double transit on the 12th, the classical trigger for events in this area.
+     summary: Faith and practice come naturally; a teacher or a tradition plays a real part in your life, especially in its second half.
+  == Part 12: Timing outlook
      # Now: Saturn – Ketu – Ketu
        Saturn Mahadasha Sept 2020 – Sept 2039; Ketu Antardasha May 2026 – Jul 2027; Ketu Pratyantardasha to Jun 2026; Saturn Sookshma to Jun 2026. Cross-check: Yogini Mangala–Ulka · Chara Gemini–Capricorn.
        - Main period — Saturn rules your 1st and 12th, sits in your 1st in its moolatrikona at 1.27×, and is a functional benefic for your Lagna. What is built now is built permanently.
@@ -2633,7 +3058,223 @@ CHART southern-hemisphere
        - The maraka (health-watch) planets are Mercury and Mars; their sub-periods call for prevention, not alarm.
      summary: Health is reasonable but uneven: the sensitive areas below need regular attention, and stress shows in the body.
      summary: 7 areas in your chart deserve conscious handling rather than luck. Each one below comes with something practical to do about it, and none of them is a verdict.
-  == Part 7: Timing outlook
+  == Part 7: Children and progeny
+     # Supporting
+       - Jupiter, the karaka of children, is strong: exalted (Cancer), the strongest planet by Shadbala (1.39×), in Yuva avastha (full results).
+       - The 5th has SAV 31 — well above the average of 28.
+       - The 5th lord Mercury sits in the 7th, a kendra — well placed.
+       - Counted from Jupiter, the 5th (Scorpio) holds Moon.
+       - Jupiter occupies the D7 5th (Aries).
+     # Opposing
+       - Mercury, the 2nd and 5th lord, is weak: in an enemy's sign (Scorpio), in Mrita avastha (a "dead" degree, meagre results).
+       - Rahu occupies the 5th.
+       - Ketu aspects the 5th.
+       - Argala on the 5th from Sun, Venus and Jupiter is blocked by Saturn, Moon, Mars and Mercury (Virodha Argala).
+       - The 5th is Virgo, one of the signs Phaladeepika counts as sparing in children (fewer, or later).
+       - Counted from Jupiter, the 5th (Scorpio) holds Mars and Mercury.
+       - Counted from the Moon, the 5th (Pisces) holds Ketu.
+       - Saturn occupies the D7 Lagna (Sagittarius).
+     # The children
+       The 5th (Virgo) holds Rahu, and its lord is Mercury. These describe the children's temperament:
+       - Rahu: ambitious and unconventional.
+       - Mercury: bright and quick-witted.
+       - Jupiter, the karaka, is strong and sits in your 3rd; the children's own progress tracks its condition.
+     # Verdict: Mixed promise
+       Children are promised, but with delay or effort. Timing matters, and so does health care before and during conception; the periods below are when it opens.
+       - Confidence: Medium on the promise of children. Low on the number of children, which a chart shows only loosely.
+     # Timing: past
+       - The Mercury Mahadasha (1992–09), together with Chara Capricorn (2004–09): Mercury is the 5th lord and the 2nd lord — a demanding stretch for progeny matters.
+     # Timing: now
+       - Two systems agree. Venus–Rahu (in the 5th, to Jan 2027) and Yogini Saturn, the 9th lord (2022–28) all point to progeny matters. Progeny matters: conception, childbirth or a milestone in a child's life. Medium confidence.
+     # Timing: ahead
+       - Venus–Jupiter (Jan 2027 – Sept 2029): Jupiter is the karaka of children and in the D7 5th — concern over children: delays in conception, or a child's health or studies needing attention. Yogini Mercury, the 5th lord (Dec 2027 – Oct 2028) agrees.
+       - Venus–Saturn (Sept 2029 – Nov 2032): Saturn is the 9th lord and in the D7 Lagna — progeny matters: conception, childbirth or a milestone in a child's life. Yogini Rahu, in the 5th (Feb 2030 – Sept 2031) agrees.
+       - Venus–Mercury (Nov 2032 – Sept 2035): Mercury is the 5th lord and the 2nd lord — concern over children: delays in conception, or a child's health or studies needing attention. Chara Virgo dasha (the 5th house, 2033–43) agrees, and so does Yogini Mercury, the 5th lord (Aug 2033 – Aug 2034).
+       - The Sun Mahadasha (2036–42): Sun is not directly tied to this area, so it moves through sub-periods rather than the whole period.
+       - Nov 2027 – Feb 2028: Saturn in Pisces aspects Virgo while Jupiter transits Virgo — a double transit on the 5th, the classical trigger for events in this area.
+       - Jupiter transits Virgo (the 5th) Nov 2027 – Feb 2028, Jul 2028 – Dec 2028 and Mar 2029 – Aug 2029: a supportive transit for this area.
+     summary: Children are promised, but with delay or effort. Timing matters, and so does health care before and during conception; the periods below are when it opens.
+  == Part 8: Education and learning
+     # Supporting
+       - The 4th has SAV 36, the highest in the chart — well above the average of 28.
+       - Jupiter, the karaka of knowledge, is strong: exalted (Cancer), the strongest planet by Shadbala (1.39×), in Yuva avastha (full results).
+       - Argala on the 4th comes from Rahu, Moon, Mars and Mercury. Only Jupiter, Sun and Venus obstruct it.
+       - Jupiter, the 8th and 11th lord, aspects the 9th.
+       - In Siddhamsa (D24, learning), the lord of the D24 Lagna (Capricorn), Saturn, is exalted.
+       - In Siddhamsa (D24, learning), the lord of the D24 5th (Taurus), Venus, is exalted.
+       - The 5th has SAV 31 — well above the average of 28.
+       - The 5th lord Mercury sits in the 7th, a kendra — well placed.
+       - The 9th lord Saturn sits in the 4th, a kendra — well placed.
+     # Opposing
+       - Sun, the 4th lord, is weak: debilitated in Libra, though the debilitation is cancelled (Neecha Bhanga), the weakest planet by Shadbala (0.85×).
+       - The 4th lord Sun sits in the 6th, a dusthana.
+       - Mercury, the 2nd and 5th lord, is weak: in an enemy's sign (Scorpio), in Mrita avastha (a "dead" degree, meagre results).
+       - Mercury, the karaka of intellect, is weak: in an enemy's sign (Scorpio), in Mrita avastha (a "dead" degree, meagre results).
+       - The 4th is among the weakest houses (Bhava Bala 4.53, rank 12 of 12).
+       - Rahu occupies the 5th.
+       - Ketu aspects the 5th.
+       - Rahu aspects the 9th.
+       - In D24, the lord of the D24 4th (Aries) falls in the 12th, a dusthana.
+       - Argala on the 5th from Sun, Venus and Jupiter is blocked by Saturn, Moon, Mars and Mercury (Virodha Argala).
+       - The 9th has SAV 26, below the average of 28.
+       - Argala on the 9th from Moon, Mars and Mercury is blocked by Sun, Venus and Ketu (Virodha Argala).
+     # Fields of study
+       The planets tied most closely to learning in your chart are Mercury (the 5th and 2nd lord, the karaka of intellect), Saturn (the 9th lord, in the 4th) and Sun (the 4th lord, in the D24 8th).
+       - Mercury points to commerce, mathematics, accounting, languages or computing.
+       - Saturn points to technical and applied trades, history, geology or mining.
+       - Sun points to administration, political science, government service or medicine.
+       - The 5th holds Rahu, which shapes how you think and learn.
+     # Verdict: Mixed promise
+       Education is uneven: real ability, but with interruptions, a change of direction or a qualification that takes longer than planned. Practical and self-directed learning often serves you better than the classroom.
+       - Confidence: Medium on the strength of education. Medium on the exact field.
+     # Timing: past
+       - The Saturn Mahadasha (1973–92): Saturn is the 9th lord and in the 4th — a formative stretch for learning.
+       - The Mercury Mahadasha (1992–09), together with Chara Capricorn (2004–09): Mercury is the 5th and 2nd lord and the karaka of intellect — a demanding stretch for learning.
+       - Venus–Sun (2020–21) was a pressure phase: Sun is the 4th lord and in the D24 8th but weak.
+     # Timing: now
+       - Two systems agree. Chara Libra dasha (holding Sun, 2021–33) and Yogini Saturn, the 9th lord (2022–28) all point to learning. Learning: study, a course, a degree, an exam or a qualification. Medium confidence.
+     # Timing: ahead
+       - Venus–Jupiter (Jan 2027 – Sept 2029): Jupiter is the karaka of knowledge — study under strain: interruptions, a change of course or exams that need extra effort. Chara Libra dasha (holding Sun, 2021–33) agrees, and so does Yogini Mercury, the 5th and 2nd lord (Dec 2027 – Oct 2028).
+       - Venus–Saturn (Sept 2029 – Nov 2032): Saturn is the 9th lord and in the 4th — learning: study, a course, a degree, an exam or a qualification. Chara Leo antardasha (the 4th house, Nov 2030 – Nov 2031) agrees.
+       - Venus–Mercury (Nov 2032 – Sept 2035): Mercury is the 5th and 2nd lord and the karaka of intellect — study under strain: interruptions, a change of course or exams that need extra effort. Chara Leo antardasha (the 4th house, Nov 2033 – Sept 2034) agrees, and so does Yogini Mercury, the 5th and 2nd lord (Aug 2033 – Aug 2034).
+       - The Sun Mahadasha (2036–42): Sun is the 4th lord and in the D24 8th, and its condition is weak, so this area is tested.
+       - Jul 2028 – Dec 2028 and Mar 2029 – Aug 2029: Saturn in Aries aspects Capricorn while Jupiter in Virgo aspects Capricorn — a double transit on the 9th, the classical trigger for events in this area.
+     summary: Education is uneven: real ability, but with interruptions, a change of direction or a qualification that takes longer than planned. Practical and self-directed learning often serves you better than the classroom.
+  == Part 9: Siblings, courage and initiative
+     # Supporting
+       - Jupiter, the 8th and 11th lord, is strong: exalted (Cancer), the strongest planet by Shadbala (1.39×), in Yuva avastha (full results).
+       - Mars, the karaka of siblings, is strong: in its own sign (Scorpio), Shadbala 1.17×.
+       - The 3rd is among the strongest houses (Bhava Bala 8.95, rank 3 of 12).
+       - The 3rd lord Moon sits in the 7th, a kendra — well placed.
+       - Argala on the 3rd comes from Saturn, Sun and Venus. Only Rahu obstructs it.
+       - Jupiter in the 3rd favours younger siblings and the bond with them.
+       - The 11th is among the strongest houses (Bhava Bala 9.21, rank 2 of 12).
+       - The 11th has SAV 31 — well above the average of 28.
+       - Mars, the karaka, is in its own sign in D3.
+       - Jupiter aspects the 11th, protecting the bond with elder siblings.
+     # Opposing
+       - The 3rd has SAV 27, below the average of 28.
+       - The Bhratrikaraka Sun is weak (debilitated in Libra, though the debilitation is cancelled (Neecha Bhanga), the weakest planet by Shadbala (0.85×)).
+       - In D3, the lord of the D3 3rd (Cancer), Moon, is debilitated.
+       - Ketu in the 11th is hard on elder siblings (fewer of them, or distance), even as it adds drive.
+       - Ketu aspects the 3rd, adding friction with younger siblings.
+       - Rahu aspects the 11th, adding friction with elder siblings.
+     # Courage and initiative
+       - Jupiter in the 3rd makes your courage more diplomatic than combative.
+       - The 3rd house as a whole is strong — effort pays off, and you write, speak or travel short distances to good effect.
+     # Verdict: Good promise
+       Sibling bonds are good on the whole and helpful when it matters.
+       - Confidence: High on the sibling bond. Low on the number of siblings.
+     # Timing: past
+       - The Ketu Mahadasha (2009–16): Ketu is in the 11th and in the D3 11th — a formative stretch for sibling matters.
+       - Venus–Sun (2020–21) was a pressure phase: Sun is the Bhratrikaraka but weak.
+       - Venus–Moon (2021–22) was an active phase: Moon is the 3rd lord.
+       - Venus–Mars (2022–24) was a pressure phase: Mars is the karaka of siblings but weak.
+     # Timing: now
+       - Two systems agree. Chara Pisces antardasha (the 11th house, Nov 2025 – Nov 2026) and Yogini Moon, the 3rd lord (Apr 2026 – Jun 2026) all point to sibling matters. Sibling matters: closeness, a joint venture or a sibling's milestone. Medium confidence.
+     # Timing: ahead
+       - Venus–Jupiter (Jan 2027 – Sept 2029): Jupiter is the 11th lord and in the 3rd — sibling strain: distance, a disagreement or a sibling needing support. Chara Libra dasha (holding Sun, 2021–33) agrees.
+       - The Sun Mahadasha (2036–42): Sun is the Bhratrikaraka, and its condition is weak, so this area is tested.
+       - Ketu enters Cancer (the 3rd) on 5 Dec 2026: an 18-month spell of detachment or loss of interest in this area.
+     summary: Sibling bonds are good on the whole and helpful when it matters.
+  == Part 10: Parents — mother and father
+     # Supporting
+       - The 4th has SAV 36, the highest in the chart — well above the average of 28.
+       - Jupiter, the 8th and 11th lord, aspects the 9th.
+       - Argala on the 4th comes from Rahu, Moon, Mars and Mercury. Only Jupiter, Sun and Venus obstruct it.
+       - The 9th lord Saturn sits in the 4th, a kendra — well placed.
+       - The Matrikaraka Jupiter is strong (exalted (Cancer), the strongest planet by Shadbala (1.39×)).
+       - In Dwadasamsa (D12, parents), the lord of the D12 4th (Scorpio), Mars, is exalted.
+       - In Dwadasamsa (D12, parents), the lord of the D12 9th (Aries), Mars, is exalted.
+       - Sun, the karaka, is exalted in D12.
+     # Opposing
+       - Sun, the 4th lord, is weak: debilitated in Libra, though the debilitation is cancelled (Neecha Bhanga), the weakest planet by Shadbala (0.85×).
+       - The 4th lord Sun sits in the 6th, a dusthana.
+       - The Sun, the karaka of the father, is weak: debilitated in Libra, though the debilitation is cancelled (Neecha Bhanga), the weakest planet by Shadbala (0.85×).
+       - The 4th is among the weakest houses (Bhava Bala 4.53, rank 12 of 12).
+       - Rahu aspects the 9th.
+       - The 9th has SAV 26, below the average of 28.
+       - Argala on the 9th from Moon, Mars and Mercury is blocked by Sun, Venus and Ketu (Virodha Argala).
+       - In D12, the lord of the D12 4th (Scorpio) falls in the 6th, a dusthana.
+     # Mother: Mixed promise
+       Read from the 4th (Leo), the Moon and the Matrikaraka Jupiter.
+       - The 4th has SAV 36, the highest in the chart — well above the average of 28.
+       - Argala on the 4th comes from Rahu, Moon, Mars and Mercury. Only Jupiter, Sun and Venus obstruct it.
+       - Sun, the 4th lord, is weak: debilitated in Libra, though the debilitation is cancelled (Neecha Bhanga), the weakest planet by Shadbala (0.85×).
+       - The 4th lord Sun sits in the 6th, a dusthana.
+     # Father: Good promise
+       Read from the 9th (Capricorn), the Sun and the Pitrikaraka Moon.
+       - Jupiter, the 8th and 11th lord, aspects the 9th.
+       - The 9th lord Saturn sits in the 4th, a kendra — well placed.
+       - The Sun, the karaka of the father, is weak: debilitated in Libra, though the debilitation is cancelled (Neecha Bhanga), the weakest planet by Shadbala (0.85×).
+       - Rahu aspects the 9th.
+     # Verdict: Mixed promise
+       With your mother: real affection with an uneven rhythm — closeness alongside phases of worry, distance or her needing care. With your father: a good relationship, and his guidance when it matters.
+       - Confidence: Medium on the overall picture. Medium on each parent taken separately.
+     # Timing: past
+       - Mother: The Saturn Mahadasha (1973–92): Saturn is in the 4th and in the D12 8th — a demanding stretch for time with your mother.
+       - Mother: Venus–Sun (2020–21) was a pressure phase: Sun is the 4th lord but weak.
+       - Father: The Saturn Mahadasha (1973–92): Saturn is the 9th lord and in the D12 8th — a demanding stretch for time with your father.
+       - Father: Venus–Sun (2020–21) was a pressure phase: Sun is the karaka of the father and in the D12 9th but weak.
+     # Timing: now
+       - Mother: Two systems agree. Chara Libra dasha (holding Sun, 2021–33) and Yogini Moon, the karaka of the mother (Apr 2026 – Jun 2026) all point to time with your mother. Time with your mother: closeness, her support, or a shared home. Medium confidence.
+       - Father: Two systems agree. Chara Libra dasha (holding Sun, 2021–33) and Yogini Moon, the Pitrikaraka (Apr 2026 – Jun 2026) all point to time with your father. Time with your father: his guidance, support or a shared undertaking. Medium confidence.
+     # Timing: ahead
+       - Mother: Venus–Jupiter (Jan 2027 – Sept 2029): Jupiter is the Matrikaraka — your mother needs more of your time and care. Chara Libra dasha (holding Sun, 2021–33) agrees, and so does Yogini Saturn, in the 4th (2022–28).
+       - Mother: Venus–Saturn (Sept 2029 – Nov 2032): Saturn is in the 4th and in the D12 8th — your mother needs more of your time and care. Chara Leo antardasha (the 4th house, Nov 2030 – Nov 2031) agrees.
+       - Mother: The Sun Mahadasha (2036–42): Sun is the 4th lord, and its condition is weak, so this area is tested.
+       - Father: Venus–Saturn (Sept 2029 – Nov 2032): Saturn is the 9th lord and in the D12 8th — your father needs more of your time and care, or the relationship is tested. Chara Leo antardasha (holding Saturn, Nov 2030 – Nov 2031) agrees.
+       - Father: The Sun Mahadasha (2036–42): Sun is the karaka of the father and in the D12 9th, and its condition is weak, so this area is tested.
+       - Father: Jul 2028 – Dec 2028 and Mar 2029 – Aug 2029: Saturn in Aries aspects Capricorn while Jupiter in Virgo aspects Capricorn — a double transit on the 9th, the classical trigger for events in this area.
+       - Father: Rahu enters Capricorn (the 9th) on 5 Dec 2026: an 18-month spell of intensity, ambition and outside influence on this area.
+     summary: With your mother: real affection with an uneven rhythm — closeness alongside phases of worry, distance or her needing care. With your father: a good relationship, and his guidance when it matters.
+  == Part 11: Spirituality, dharma and the inner life
+     # Supporting
+       - Jupiter, the 8th and 11th lord, aspects the 9th.
+       - Mars, the 7th and 12th lord, is strong: in its own sign (Scorpio), Shadbala 1.17×.
+       - Jupiter, the karaka of dharma and the guru, is strong: exalted (Cancer), the strongest planet by Shadbala (1.39×), in Yuva avastha (full results).
+       - The 9th lord Saturn sits in the 4th, a kendra — well placed.
+       - Venus, the Lagna lord (also 6th lord), aspects the 12th.
+       - The 12th lord Mars sits in the 7th, a kendra — well placed.
+       - Jupiter occupies the D20 9th (Capricorn).
+       - The 5th has SAV 31 — well above the average of 28.
+       - The 5th lord Mercury sits in the 7th, a kendra — well placed.
+       - Sun, the 4th lord, aspects the 12th.
+     # Opposing
+       - Rahu aspects the 9th.
+       - The 9th has SAV 26, below the average of 28.
+       - Mercury, the 2nd and 5th lord, is weak: in an enemy's sign (Scorpio), in Mrita avastha (a "dead" degree, meagre results).
+       - In D20, the lord of the D20 5th (Virgo), Mercury, is debilitated.
+       - Argala on the 9th from Moon, Mars and Mercury is blocked by Sun, Venus and Ketu (Virodha Argala).
+       - Jupiter, the karaka, is debilitated in D20.
+       - Rahu occupies the 5th.
+       - Argala on the 12th from Jupiter is blocked by Ketu (Virodha Argala).
+       - The 12th has SAV 29, only average.
+       - Ketu aspects the 5th.
+       - Argala on the 5th from Sun, Venus and Jupiter is blocked by Saturn, Moon, Mars and Mercury (Virodha Argala).
+     # Ishta Devata: Skanda (Subrahmanya)
+       Your Karakamsa (the Atmakaraka Venus in the Navamsa) is Taurus; the 12th from it, Aries, shows the deity of liberation. No planet occupies it in the Navamsa, so its lord Mars decides.
+       - Mars points to Skanda (Subrahmanya) (Jaimini Upadesa Sutras 1.2); its avatara of Vishnu is Narasimha (BPHS Ch. 2), a form many families worship through.
+       - This is the deity the tradition recommends for one's own inner practice — not a family or temple deity, which the chart does not override.
+     # Verdict: Good promise
+       Faith and practice come naturally; a teacher or a tradition plays a real part in your life, especially in its second half.
+       - Confidence: Low on the strength of the spiritual signature.
+     # Timing: past
+       - The Mercury Mahadasha (1992–09), together with Chara Pisces (1990–99): Mercury is the 5th lord — a demanding stretch for a spiritual pull.
+       - The Ketu Mahadasha (2009–16): Ketu is the karaka of moksha — a formative stretch for a spiritual pull.
+       - Venus–Mars (2022–24) was a pressure phase: Mars is the 12th lord and in the D20 12th but weak.
+     # Timing: now
+       - Three systems agree. Venus–Rahu (in the 5th and aspects the 9th, to Jan 2027), Chara Pisces antardasha (holding Ketu, Nov 2025 – Nov 2026) and Yogini Saturn, the 9th lord (2022–28) all point to a spiritual pull. A spiritual pull: pilgrimage, scripture, a teacher or a practice. High confidence.
+     # Timing: ahead
+       - Venus–Jupiter (Jan 2027 – Sept 2029): Jupiter is the karaka of dharma and in the D20 9th — inner unrest: questioning old beliefs, a crisis of meaning that leads somewhere new. Yogini Mercury, the 5th lord (Dec 2027 – Oct 2028) agrees.
+       - Venus–Saturn (Sept 2029 – Nov 2032): Saturn is the 9th lord — a spiritual pull: pilgrimage, scripture, a teacher or a practice. Chara Leo antardasha (holding Saturn, Nov 2030 – Nov 2031) agrees, and so does Yogini Rahu, in the 5th (Feb 2030 – Sept 2031).
+       - Venus–Mercury (Nov 2032 – Sept 2035): Mercury is the 5th lord — inner unrest: questioning old beliefs, a crisis of meaning that leads somewhere new. Chara Leo antardasha (holding Saturn, Nov 2033 – Sept 2034) agrees, and so does Yogini Mercury, the 5th lord (Aug 2033 – Aug 2034).
+       - The Sun Mahadasha (2036–42): Sun is not directly tied to this area, so it moves through sub-periods rather than the whole period.
+       - Jul 2028 – Dec 2028 and Mar 2029 – Aug 2029: Saturn in Aries aspects Capricorn while Jupiter in Virgo aspects Capricorn — a double transit on the 9th, the classical trigger for events in this area.
+       - Jun 2027 – Oct 2027 and Feb 2028 – Jul 2028 and Dec 2028 – Mar 2029: Saturn transits Aries while Jupiter in Leo aspects Aries — a double transit on the 12th, the classical trigger for events in this area.
+       - Rahu enters Capricorn (the 9th) on 5 Dec 2026: an 18-month spell of intensity, ambition and outside influence on this area.
+     summary: Faith and practice come naturally; a teacher or a tradition plays a real part in your life, especially in its second half.
+  == Part 12: Timing outlook
      # Now: Venus – Rahu – Venus
        Venus Mahadasha Nov 2016 – Nov 2036; Rahu Antardasha Jan 2024 – Jan 2027; Venus Pratyantardasha to Jun 2026; Mercury Sookshma to Jun 2026. Cross-check: Yogini Ulka–Mangala · Chara Libra–Pisces.
        - Main period — Venus rules your 1st and 6th, sits in your 6th in its own sign at 1.02×, and is a functional neutral for your Lagna. Marriage and partnership matters mature.
@@ -3466,7 +4107,211 @@ CHART polar-equal-house
        - The maraka (health-watch) planets are Mars; their sub-periods call for prevention, not alarm.
      summary: Health is reasonable but uneven: the sensitive areas below need regular attention, and stress shows in the body.
      summary: 10 areas in your chart deserve conscious handling rather than luck. Each one below comes with something practical to do about it, and none of them is a verdict.
-  == Part 7: Timing outlook
+  == Part 7: Children and progeny
+     # Supporting
+       - Moon, the 10th lord, occupies the 5th.
+       - Jupiter, the 3rd and 6th lord, aspects the 5th.
+       - Saturn, the yogakaraka (4th and 5th lord), aspects the 5th, protecting its own house.
+       - Argala on the 5th comes from Saturn, Sun, Mercury and Ketu. Only Venus obstructs it.
+       - In Saptamsa (D7, children), the lord of the D7 5th (Aquarius), Saturn, is in its moolatrikona.
+       - Counted from the Moon, the 5th (Gemini) holds Jupiter.
+       - Jupiter occupies the D7 Lagna (Libra).
+     # Opposing
+       - Mars, the 2nd and 7th lord, occupies the 5th.
+       - The 5th lord Saturn sits in the 8th, a dusthana.
+       - Rahu aspects the 5th.
+       - The 5th has SAV 25, below the average of 28.
+       - Mars, Saturn and Rahu all bear on the 5th — the classical marker of delay in progeny.
+       - Counted from the Moon, the 5th (Gemini) holds Rahu.
+       - Saturn occupies the D7 5th (Aquarius).
+     # The children
+       The 5th (Aquarius) holds Moon and Mars, and its lord is Saturn. These describe the children's temperament:
+       - Moon: sensitive and affectionate.
+       - Mars: energetic and competitive.
+       - Saturn: serious, dutiful and late to blossom.
+       - Jupiter, the karaka, is moderate and sits in your 9th; the children's own progress tracks its condition.
+     # Verdict: Mixed promise
+       Children are promised, but with delay or effort. Timing matters, and so does health care before and during conception; the periods below are when it opens.
+       - Confidence: Low on the promise of children. Low on the number of children, which a chart shows only loosely.
+     # Timing: past
+       - The Jupiter Mahadasha (2007–23), together with Chara Aquarius (2017–25): Jupiter is in the 9th and the karaka of children — a demanding stretch for progeny matters.
+       - The Saturn Mahadasha (from 2023) ties to the topic: Saturn is the 5th lord and in the D7 5th.
+       - Saturn–Saturn (2023–26, overlapping the Sade Sati peak) was a pressure phase: Saturn is the 5th lord and in the D7 5th but weak.
+     # Timing: now
+       - Three systems agree. Saturn–Mercury (the 9th lord, to Jan 2029), Chara Aquarius antardasha (the 5th house, Dec 2025 – Sept 2026) and Yogini Rahu, in the 9th (Nov 2024 – Aug 2026) all point to progeny matters. Concern over children: delays in conception, or a child's health or studies needing attention. High confidence.
+     # Timing: ahead
+       - Saturn–Moon (Apr 2034 – Nov 2035): Moon is in the 5th — progeny matters: conception, childbirth or a milestone in a child's life. Chara Taurus antardasha (holding Saturn, Dec 2034 – Oct 2035) agrees.
+       - The Mercury Mahadasha (2042–59): Mercury is the 9th lord, and its condition is weak, so this area is tested.
+       - Aug 2029 – Oct 2029: Saturn in Taurus aspects Aquarius while Jupiter in Libra aspects Aquarius — a double transit on the 5th, the classical trigger for events in this area.
+       - Jupiter transits Libra (the Lagna) Dec 2028 – Mar 2029 and Aug 2029 – Dec 2029: a supportive transit for this area.
+     summary: Children are promised, but with delay or effort. Timing matters, and so does health care before and during conception; the periods below are when it opens.
+  == Part 8: Education and learning
+     # Supporting
+       - Moon, the 10th lord, occupies the 5th.
+       - Jupiter, the 3rd and 6th lord, aspects the 5th.
+       - Saturn, the yogakaraka (4th and 5th lord), aspects the 5th, protecting its own house.
+       - Jupiter, the 3rd and 6th lord, occupies the 9th.
+       - Argala on the 5th comes from Saturn, Sun, Mercury and Ketu. Only Venus obstructs it.
+       - Mercury, the 9th and 12th lord, aspects the 9th, protecting its own house.
+       - Moon occupies the D24 Lagna (Leo).
+     # Opposing
+       - The 4th lord Saturn sits in the 8th, a dusthana.
+       - The 4th has SAV 23 — well below average.
+       - Mars, the 2nd and 7th lord, occupies the 5th.
+       - The 5th lord Saturn sits in the 8th, a dusthana.
+       - Mercury, the karaka of intellect, is weak: in an enemy's sign (Sagittarius), combust, closely joined by Ketu.
+       - Mercury, the 9th and 12th lord, is weak: in an enemy's sign (Sagittarius), combust, closely joined by Ketu.
+       - The 9th has SAV 19, the lowest in the chart — well below average.
+       - Argala on the 4th from Moon, Mars and Venus is blocked by Sun, Mercury and Ketu (Virodha Argala).
+       - Rahu aspects the 5th.
+       - Rahu occupies the 9th.
+       - The 5th has SAV 25, below the average of 28.
+       - Sun, the 11th lord, aspects the 9th.
+     # Fields of study
+       The planets tied most closely to learning in your chart are Saturn (the 4th lord, the 5th lord), Mars (the 2nd lord, in the 5th) and Mercury (the 9th lord, the karaka of intellect).
+       - Saturn points to technical and applied trades, history, geology or mining.
+       - Mars points to engineering, surgery, defence, sport or the hard sciences.
+       - Mercury points to commerce, mathematics, accounting, languages or computing.
+       - The 5th holds Moon and Mars, which shapes how you think and learn.
+     # Verdict: Weak promise
+       Formal education is the harder road for you, with breaks or obstacles. Learning still comes, often through work, mentors and practice rather than through degrees.
+       - Confidence: High on the strength of education. Medium on the exact field.
+     # Timing: past
+       - The Jupiter Mahadasha (2007–23), together with Chara Sagittarius (2003–09): Jupiter is in the 9th and the karaka of knowledge — a demanding stretch for learning.
+       - The Saturn Mahadasha (from 2023) ties to the topic: Saturn is the 4th lord and the 5th lord.
+       - Saturn–Saturn (2023–26, overlapping the Sade Sati peak) was a pressure phase: Saturn is the 4th lord and the 5th lord but weak.
+     # Timing: now
+       - Two systems agree. Saturn–Mercury (the 9th lord and the karaka of intellect, to Jan 2029) and Chara Aquarius antardasha (the 5th house, Dec 2025 – Sept 2026) all point to learning. Study under strain: interruptions, a change of course or exams that need extra effort. Medium confidence.
+     # Timing: ahead
+       - Saturn–Moon (Apr 2034 – Nov 2035): Moon is in the 5th and in the D24 Lagna — learning: study, a course, a degree, an exam or a qualification. Chara Taurus antardasha (holding Saturn, Dec 2034 – Oct 2035) agrees.
+       - The Mercury Mahadasha (2042–59): Mercury is the 9th lord and the karaka of intellect, and its condition is weak, so this area is tested.
+       - Jul 2028 – Dec 2028 and Mar 2029 – Aug 2029: Saturn in Aries aspects Capricorn while Jupiter in Virgo aspects Capricorn — a double transit on the 4th, the classical trigger for events in this area.
+       - Dec 2028 – Mar 2029 and from Oct 2029: Saturn in Aries aspects Gemini while Jupiter in Libra aspects Gemini — a double transit on the 9th, the classical trigger for events in this area.
+       - Rahu enters Capricorn (the 4th) on 5 Dec 2026: an 18-month spell of intensity, ambition and outside influence on this area.
+     summary: Formal education is the harder road for you, with breaks or obstacles. Learning still comes, often through work, mentors and practice rather than through degrees.
+  == Part 9: Siblings, courage and initiative
+     # Supporting
+       - The 3rd has SAV 34, the highest in the chart — well above the average of 28.
+       - The 3rd lord Jupiter sits in the 9th, a trikona — well placed.
+       - Argala on the 11th comes from Venus, Jupiter and Rahu. Only Saturn obstructs it.
+       - Jupiter aspects the 3rd, protecting the bond with younger siblings.
+       - Jupiter occupies the D3 Lagna (Libra).
+       - Moon aspects the 11th, protecting the bond with elder siblings.
+     # Opposing
+       - Sun, Mercury and Ketu in the 3rd is hard on younger siblings (fewer of them, or distance), even as it adds drive.
+       - Rahu aspects the 3rd, adding friction with younger siblings.
+       - Mars and Ketu aspect the 11th, adding friction with elder siblings.
+       - The 11th has SAV 29, only average.
+     # Courage and initiative
+       - Sun and Ketu in the 3rd gives grit: you take initiative and do not back down easily.
+       - The 3rd house as a whole is strong — effort pays off, and you write, speak or travel short distances to good effect.
+     # Verdict: Good promise
+       Sibling bonds are good on the whole and helpful when it matters.
+       - Confidence: High on the sibling bond. Low on the number of siblings.
+     # Timing: past
+       - The Jupiter Mahadasha (2007–23), together with Chara Sagittarius (2003–09): Jupiter is the 3rd lord and in the D3 Lagna — a formative stretch for sibling matters.
+       - The Saturn Mahadasha (from 2023) ties to the topic: Saturn is the Bhratrikaraka and in the D3 12th.
+       - Saturn–Saturn (2023–26, overlapping the Sade Sati peak) was a pressure phase: Saturn is the Bhratrikaraka and in the D3 12th but weak.
+     # Timing: now
+       - Two systems agree. Saturn–Mercury (in the 3rd, to Jan 2029) and Chara Aquarius antardasha (holding Mars, Dec 2025 – Sept 2026) all point to sibling matters. Sibling strain: distance, a disagreement or a sibling needing support. Medium confidence.
+     # Timing: ahead
+       - Saturn–Ketu (Jan 2029 – Mar 2030): Ketu is in the 3rd and in the D3 3rd — sibling matters: closeness, a joint venture or a sibling's milestone. Yogini Mercury, in the 3rd (Nov 2028 – Dec 2029) agrees.
+       - Saturn–Sun (May 2033 – Apr 2034): Sun is the 11th lord and in the 3rd — sibling matters: closeness, a joint venture or a sibling's milestone.
+       - The Mercury Mahadasha (2042–59): Mercury is in the 3rd, and its condition is weak, so this area is tested.
+       - Oct 2026 – Jan 2027 and Oct 2027 – Nov 2027: Saturn in Pisces aspects Sagittarius while Jupiter in Leo aspects Sagittarius — a double transit on the 3rd, the classical trigger for events in this area.
+       - Rahu enters Sagittarius (the 3rd) on 23 Jun 2028: an 18-month spell of intensity, ambition and outside influence on this area.
+     summary: Sibling bonds are good on the whole and helpful when it matters.
+  == Part 10: Parents — mother and father
+     # Supporting
+       - Jupiter, the 3rd and 6th lord, occupies the 9th.
+       - Mercury, the 9th and 12th lord, aspects the 9th, protecting its own house.
+       - Jupiter occupies the D12 4th (Capricorn).
+     # Opposing
+       - The 4th lord Saturn sits in the 8th, a dusthana.
+       - Mercury, the 9th and 12th lord, is weak: in an enemy's sign (Sagittarius), combust, closely joined by Ketu.
+       - The 4th has SAV 23 — well below average.
+       - The 9th has SAV 19, the lowest in the chart — well below average.
+       - Rahu occupies the 9th.
+       - Sun, the 11th lord, aspects the 9th.
+       - Ketu aspects the 9th.
+       - Argala on the 4th from Moon, Mars and Venus is blocked by Sun, Mercury and Ketu (Virodha Argala).
+     # Mother: Weak promise
+       Read from the 4th (Capricorn), the Moon (also the Matrikaraka).
+       - Jupiter occupies the D12 4th (Capricorn).
+       - The 4th lord Saturn sits in the 8th, a dusthana.
+       - The 4th has SAV 23 — well below average.
+     # Father: Weak promise
+       Read from the 9th (Gemini), the Sun and the Pitrikaraka Mars.
+       - Jupiter, the 3rd and 6th lord, occupies the 9th.
+       - Mercury, the 9th and 12th lord, aspects the 9th, protecting its own house.
+       - Mercury, the 9th and 12th lord, is weak: in an enemy's sign (Sagittarius), combust, closely joined by Ketu.
+       - The 9th has SAV 19, the lowest in the chart — well below average.
+     # Verdict: Weak promise
+       With your mother: a bond that asks for patience; distance, her health or responsibilities weigh on it. With your father: a relationship that needs effort; distance, disagreement or his difficulties shape it.
+       - Confidence: High on the overall picture. Medium on each parent taken separately.
+     # Timing: past
+       - Mother: The Saturn Mahadasha (from 2023) ties to the topic: Saturn is the 4th lord.
+       - Mother: Saturn–Saturn (2023–26, overlapping the Sade Sati peak) was a pressure phase: Saturn is the 4th lord but weak.
+       - Father: The Jupiter Mahadasha (2007–23), together with Chara Sagittarius (2003–09): Jupiter is in the 9th — a demanding stretch for time with your father.
+     # Timing: now
+       - Mother: The running sub-period, Saturn–Mercury (to Jan 2029), is not tied to this topic; the Mahadasha lord Saturn (the 4th lord) keeps it in the background, though Chara Aquarius antardasha (holding Moon, Dec 2025 – Sept 2026) touches it. A quieter phase for this area.
+       - Father: Three systems agree. Saturn–Mercury (the 9th lord and aspects the 9th, to Jan 2029), Chara Aquarius antardasha (holding Mars, Dec 2025 – Sept 2026) and Yogini Rahu, in the 9th (Nov 2024 – Aug 2026) all point to time with your father. Your father needs more of your time and care, or the relationship is tested. High confidence.
+     # Timing: ahead
+       - Mother: Saturn–Moon (Apr 2034 – Nov 2035): Moon is the karaka of the mother and the Matrikaraka — time with your mother: closeness, her support, or a shared home. Chara Taurus antardasha (holding Saturn, Dec 2034 – Oct 2035) agrees.
+       - Mother: The Mercury Mahadasha (2042–59): Mercury is not directly tied to this area, so it moves through sub-periods rather than the whole period.
+       - Father: Saturn–Sun (May 2033 – Apr 2034): Sun is the karaka of the father and aspects the 9th — time with your father: his guidance, support or a shared undertaking. Yogini Rahu, in the 9th (Aug 2033 – Nov 2033) agrees.
+       - Father: The Mercury Mahadasha (2042–59): Mercury is the 9th lord and aspects the 9th, and its condition is weak, so this area is tested.
+       - Mother: Jul 2028 – Dec 2028 and Mar 2029 – Aug 2029: Saturn in Aries aspects Capricorn while Jupiter in Virgo aspects Capricorn — a double transit on the 4th, the classical trigger for events in this area.
+       - Mother: Rahu enters Capricorn (the 4th) on 5 Dec 2026: an 18-month spell of intensity, ambition and outside influence on this area.
+       - Father: Dec 2028 – Mar 2029 and from Oct 2029: Saturn in Aries aspects Gemini while Jupiter in Libra aspects Gemini — a double transit on the 9th, the classical trigger for events in this area.
+       - Father: Ketu enters Gemini (the 9th) on 23 Jun 2028: an 18-month spell of detachment or loss of interest in this area.
+     summary: With your mother: a bond that asks for patience; distance, her health or responsibilities weigh on it. With your father: a relationship that needs effort; distance, disagreement or his difficulties shape it.
+  == Part 11: Spirituality, dharma and the inner life
+     # Supporting
+       - Jupiter, the 3rd and 6th lord, occupies the 9th.
+       - Mercury, the 9th and 12th lord, aspects the 9th, protecting its own house.
+       - Jupiter sits in the Karakamsa (Pisces) — learning, teaching and faith are part of the soul's purpose.
+       - Moon in the 12th from the Karakamsa (Aquarius) — Jaimini's house of emancipation is well occupied.
+       - Moon, the 10th lord, occupies the 5th.
+       - Saturn aspects the Moon — a sober, detached mind that turns inward under pressure.
+       - Jupiter, the 3rd and 6th lord, aspects the 5th.
+       - Saturn, the yogakaraka (4th and 5th lord), aspects the 5th, protecting its own house.
+       - Jupiter occupies the D20 5th (Leo).
+       - Argala on the 5th comes from Saturn, Sun, Mercury and Ketu. Only Venus obstructs it.
+     # Opposing
+       - Mercury, the 9th and 12th lord, is weak: in an enemy's sign (Sagittarius), combust, closely joined by Ketu.
+       - The 9th has SAV 19, the lowest in the chart — well below average.
+       - Rahu occupies the 9th.
+       - Sun, the 11th lord, aspects the 9th.
+       - Mars, the 2nd and 7th lord, aspects the 12th.
+       - Ketu aspects the 9th.
+       - The 5th lord Saturn sits in the 8th, a dusthana.
+       - Mars, the 2nd and 7th lord, occupies the 5th.
+       - In D20, the lord of the D20 5th (Leo) falls in the 8th, a dusthana.
+       - Argala on the 12th from Sun, Mercury and Ketu is blocked by Jupiter, Rahu and Venus (Virodha Argala).
+       - The 5th has SAV 25, below the average of 28.
+       - Rahu aspects the 5th.
+     # Ishta Devata: Gauri (Parvati)
+       Your Karakamsa (the Atmakaraka Venus in the Navamsa) is Pisces; the 12th from it, Aquarius, shows the deity of liberation. Moon and Mars occupy it; Moon is the strongest of them in the Navamsa.
+       - Moon points to Gauri (Parvati) (Jaimini Upadesa Sutras 1.2); its avatara of Vishnu is Krishna (BPHS Ch. 2), a form many families worship through.
+       - This is the deity the tradition recommends for one's own inner practice — not a family or temple deity, which the chart does not override.
+     # Verdict: Mixed promise
+       Spirituality comes in phases — intense in some periods, set aside in others. A practice you return to matters more than a dramatic turn.
+       - Confidence: Low on the strength of the spiritual signature.
+     # Timing: past
+       - The Jupiter Mahadasha (2007–23), together with Chara Sagittarius (2003–09): Jupiter is in the 9th and the karaka of dharma — a demanding stretch for a spiritual pull.
+       - The Saturn Mahadasha (from 2023) ties to the topic: Saturn is the 5th lord.
+       - Saturn–Saturn (2023–26, overlapping the Sade Sati peak) was a pressure phase: Saturn is the 5th lord but weak.
+     # Timing: now
+       - Three systems agree. Saturn–Mercury (the 9th lord and the 12th lord, to Jan 2029), Chara Aquarius antardasha (the 5th house, Dec 2025 – Sept 2026) and Yogini Rahu, in the 9th (Nov 2024 – Aug 2026) all point to a spiritual pull. Inner unrest: questioning old beliefs, a crisis of meaning that leads somewhere new. High confidence.
+     # Timing: ahead
+       - Saturn–Ketu (Jan 2029 – Mar 2030): Ketu is the karaka of moksha and aspects the 9th — a spiritual pull: pilgrimage, scripture, a teacher or a practice. Yogini Mercury, the 9th lord (Nov 2028 – Dec 2029) agrees.
+       - The Mercury Mahadasha (2042–59): Mercury is the 9th lord and the 12th lord, and its condition is weak, so this area is tested.
+       - Dec 2028 – Mar 2029 and from Oct 2029: Saturn in Aries aspects Gemini while Jupiter in Libra aspects Gemini — a double transit on the 9th, the classical trigger for events in this area.
+       - Nov 2027 – Feb 2028: Saturn in Pisces aspects Virgo while Jupiter transits Virgo — a double transit on the 12th, the classical trigger for events in this area.
+       - Ketu enters Gemini (the 9th) on 23 Jun 2028: an 18-month spell of detachment or loss of interest in this area.
+     summary: Spirituality comes in phases — intense in some periods, set aside in others. A practice you return to matters more than a dramatic turn.
+  == Part 12: Timing outlook
      # Now: Saturn – Mercury – Mercury
        Saturn Mahadasha May 2023 – May 2042; Mercury Antardasha May 2026 – Jan 2029; Mercury Pratyantardasha to Oct 2026; Ketu Sookshma to Jun 2026. Cross-check: Yogini Sankata–Sankata · Chara Pisces–Aquarius.
        - Main period — Saturn rules your 4th and 5th, sits in your 8th in a neutral sign, and is a functional yogakaraka for your Lagna. What is built now is built permanently.

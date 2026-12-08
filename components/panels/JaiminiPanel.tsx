@@ -5,7 +5,7 @@ import { useChart } from "@/components/context/ChartContext";
 import { PLANET_NAMES, SIGNS, SIGNS_SANSKRIT, SIGN_LORDS } from "@/utils/astrology/constants";
 import { ordinal } from "@/utils/astrology/format";
 import { fmtDeg } from "@/utils/astrology/math";
-import { CHARA_KARAKA_NAMES, type CharaKarakaId } from "@/utils/astrology/jaimini";
+import { CHARA_KARAKA_NAMES, ishtaDevata, type CharaKarakaId } from "@/utils/astrology/jaimini";
 
 /**
  * The Jaimini layer.
@@ -35,7 +35,7 @@ const KARAKA_GLOSS: Record<CharaKarakaId, string> = {
 };
 
 export default function JaiminiPanel() {
-  const { chart, jaimini } = useChart();
+  const { chart, jaimini, vargas } = useChart();
   if (!chart || !jaimini) return null;
 
   const planetOf = (id: string) => chart.planets.find((p) => p.id === id);
@@ -44,6 +44,7 @@ export default function JaiminiPanel() {
   const arudhaHouse = houseOfSign(jaimini.arudhaLagna);
   const upapadaHouse = houseOfSign(jaimini.upapada);
   const karakamsaHouse = houseOfSign(jaimini.karakamsa);
+  const ishta = ishtaDevata(chart, jaimini.karakamsa, (id) => vargas?.charts.D9.positions.find((p) => p.id === id)?.dignity);
 
   return (
     <div className="space-y-4">
@@ -151,6 +152,23 @@ export default function JaiminiPanel() {
           </section>
         ))}
       </div>
+
+      {/* Ishta Devata */}
+      <section className="rounded-xl border border-line bg-surface p-3.5">
+        <p className="text-[10px] font-bold uppercase tracking-wider text-eyebrow">Ishta Devata</p>
+        <p className="font-serif text-sm font-bold text-heading">
+          {ishta.deity} <span className="text-[11px] font-normal text-fg-muted">(avatara: {ishta.avatara})</span>
+        </p>
+        <p className="text-[11px] leading-relaxed text-fg">
+          From the 12th sign from the Karakamsa, {SIGNS[ishta.sign]} in the Navamsa:{" "}
+          {ishta.by === "lord"
+            ? `no planet occupies it, so its lord ${PLANET_NAMES[ishta.planet]} decides${ishta.coLord ? ` (co-lord ${PLANET_NAMES[ishta.coLord]} would give ${ishta.coLord === "Ke" ? "Ganesha" : "Durga"} if stronger)` : ""}.`
+            : ishta.by === "occupant"
+              ? `${PLANET_NAMES[ishta.planet]} occupies it.`
+              : `${ishta.occupants.map((id) => PLANET_NAMES[id]).join(", ")} occupy it; ${PLANET_NAMES[ishta.planet]} is the strongest in the Navamsa.`}{" "}
+          Deity by graha per Jaimini Upadesa Sutras 1.2; avatara per BPHS Ch. 2.
+        </p>
+      </section>
 
       {/* Argala */}
       <section className="rounded-xl border border-line bg-surface p-4">

@@ -11,6 +11,7 @@ import {
   Flame,
   Grid2x2,
   Grid3x3,
+  HeartHandshake,
   Hourglass,
   Layers,
   Moon,
@@ -27,6 +28,7 @@ import PlanetTable from "@/components/charts/PlanetTable";
 import NorthIndianChart from "@/components/charts/NorthIndianChart";
 import SouthIndianChart from "@/components/charts/SouthIndianChart";
 import AutoInput from "@/components/inputs/AutoInput";
+import CouplePanel from "@/components/panels/couple/CouplePanel";
 import ManualInput from "@/components/inputs/ManualInput";
 import DashaPanel from "@/components/panels/DashaPanel";
 import FunctionalLords from "@/components/panels/FunctionalLords";
@@ -86,6 +88,7 @@ const BASE_TABS = [
   { key: "strength", label: "Strength", icon: Grid3x3 },
   { key: "jaimini", label: "Jaimini", icon: Layers },
   { key: "rectify", label: "Rectify Time", icon: Target },
+  { key: "married", label: "Married Life", icon: HeartHandshake },
 ] as const;
 
 /**
@@ -333,6 +336,10 @@ function Workspace() {
             {activeTab === "strength" && <StrengthTab />}
             {activeTab === "jaimini" && <JaiminiPanel />}
             {activeTab === "rectify" && <RectificationPanel />}
+            {/* Kept mounted (only hidden) so its inputs survive switching tabs; they still clear on refresh. */}
+            <div hidden={activeTab !== "married"}>
+              <CouplePanel />
+            </div>
             {activeTab === "speculation" && <SpeculationPanel />}
             {activeTab === "intimacy" && <IntimacyPanel />}
           </>

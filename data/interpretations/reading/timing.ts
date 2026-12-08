@@ -37,7 +37,7 @@ export function timingPart(rc: ReadingContext): ReadingPart {
   const subsections: ReadingSubsection[] = [];
   const tree = rc.dashaTree;
   if (!tree || !rc.chart.birthUtc) {
-    return { key: "timing", number: 7, title: "Timing outlook", subsections: [{ heading: "Timing needs a birth time and place", lead: [], bullets: [] }], summary: [] };
+    return { key: "timing", number: 12, title: "Timing outlook", subsections: [{ heading: "Timing needs a birth time and place", lead: [], bullets: [] }], summary: [] };
   }
   const now = rc.now;
   const a = activeDashaAt(tree, now);
@@ -92,5 +92,5 @@ export function timingPart(rc: ReadingContext): ReadingPart {
   }
 
   const lift = strongerPeriodAhead(rc);
-  return { key: "timing", number: 7, title: "Timing outlook", subsections, summary: lift ? [lift] : [] };
+  return { key: "timing", number: 12, title: "Timing outlook", subsections, summary: lift ? [lift] : [] };
 }

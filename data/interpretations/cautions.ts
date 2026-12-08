@@ -209,8 +209,9 @@ export function buildCautionsReport(
     vish: "Guard against heaviness of mood with daylight, movement and company, and avoid isolating during low phases. This responds to habit far more than to effort of will.",
     gandanta: "Treat the matters of this planet as needing untangling more than once; patience at the junction phases (dashas of the planet and its nakshatra lord) matters more than force.",
     "papa-kartari": "Create room around the hemmed-in area deliberately — fewer simultaneous commitments, more slack in plans. Pressure from both sides is the pattern; space is the remedy.",
+    pitru: "Keep the relationship with your father and elders in deliberate repair, and settle family obligations (property, debts, rites) rather than letting them drift. Tradition answers this with shraddha and tarpana for the ancestors and with service to the elderly; the practical counter is to not inherit an unresolved quarrel.",
   };
-  for (const d of (extras.extended ?? []).filter((x) => x.kind === "dosha")) {
+  for (const d of (extras.extended ?? []).filter((x) => x.kind === "dosha" && !x.cancelled)) {
     const family = Object.keys(DOSHA_COUNTER).find((k) => d.key.startsWith(k));
     if (!family) continue;
     cautions.push({

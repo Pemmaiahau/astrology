@@ -181,7 +181,7 @@ export default function InterpretationPanel() {
 
   return (
     <div className="space-y-5">
-      {/* The astrologer's report — Parts 1–7 (replaces the old Personality Profile block). */}
+      {/* The astrologer's report — Parts 1–12 (replaces the old Personality Profile block). */}
       <ReadingView />
 
       {yogas.length + extendedYogas.length > 0 && (
@@ -192,7 +192,7 @@ export default function InterpretationPanel() {
           <ul className="mb-3 space-y-1">
             {[
               ...yogas.map((y) => ({ key: y.key, name: y.name, planets: y.planets, text: y.description, adverse: ["kemadruma", "shakata", "daridra", "kala-sarpa"].some((k) => y.key.startsWith(k)) && !y.name.includes("cancelled") })),
-              ...extendedYogas.map((y) => ({ key: y.key, name: y.name, planets: y.planets, text: y.description, adverse: y.kind === "dosha" })),
+              ...extendedYogas.map((y) => ({ key: y.key, name: y.name, planets: y.planets, text: y.description, adverse: (y.kind === "dosha" && !y.cancelled) || Boolean(y.adverse) })),
             ].map((y) => (
               <li key={y.key} className="flex items-start gap-2 text-sm leading-snug text-fg">
                 <span className={`mt-0.5 shrink-0 text-xs ${y.adverse ? "text-bad-strong" : "text-good-strong"}`} aria-hidden>

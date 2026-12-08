@@ -28,9 +28,14 @@ import {
 } from "@/utils/astrology/dayParts";
 import {
   CHARA_KARAKA_NAMES,
+  ishtaDevata,
   type CharaKarakaId,
   type JaiminiInfo,
 } from "@/utils/astrology/jaimini";
+import { ashtottariApplicability, ashtottariDasha } from "@/utils/astrology/ashtottari";
+import { kalachakraDasha } from "@/utils/astrology/kalachakra";
+import { narayanaDasha } from "@/utils/astrology/narayana";
+import { isDayBirth } from "@/utils/astrology/shadbala";
 import { norm360, separation } from "@/utils/astrology/math";
 import { naturalRelation, temporalRelation, DIGNITY_LABELS } from "@/utils/astrology/states";
 import { activeDashaAt, type ActiveDasha } from "@/utils/astrology/dasha";
@@ -809,7 +814,7 @@ function doshaSection(input: MarkdownReportInput): string[] {
   }
 
   for (const f of input.expert?.extendedYogas.filter((x) => x.kind === "dosha") ?? []) {
-    rows.push([f.name, "Present", f.description]);
+    rows.push([f.name, f.cancelled ? "Present but cancelled" : "Present", f.description]);
   }
 
   rows.push([
@@ -1133,6 +1138,26 @@ function jaiminiSection(input: MarkdownReportInput): string[] {
         const aspected = chart.planets.filter((p) => targets.includes(p.sign)).map((p) => PLANET_NAMES[p.id]);
         return [SIGNS[s], i + 1, targets.map((t) => SIGNS[t]).join(", "), occupants.join(", ") || DASH, occupants.length ? aspected.join(", ") || DASH : DASH];
       })
+    )
+  );
+
+  const ishta = ishtaDevata(chart, jaimini.karakamsa, (id) => input.vargas?.charts.D9.positions.find((p) => p.id === id)?.dignity);
+  out.push(...heading(3, "Ishta Devata (12th from the Karakamsa)"));
+  out.push(
+    "Jaimini Upadesa Sutras 1.2: the planet in the 12th sign from the Karakamsa (counted in the Navamsa) names the deity of liberation. If several occupy it the strongest by Navamsa dignity, then degree, decides; if none, the sign's lord. Avatara per BPHS Ch. 2.",
+    ""
+  );
+  out.push(
+    ...table(
+      ["12th from Karakamsa", "Navamsa occupants", "Deciding planet", "Decided by", "Deity", "Avatara"],
+      [[
+        signName(ishta.sign),
+        ishta.occupants.map((id) => PLANET_NAMES[id]).join(", ") || DASH,
+        PLANET_NAMES[ishta.planet] + (ishta.coLord ? ` (co-lord ${PLANET_NAMES[ishta.coLord]})` : ""),
+        ishta.by,
+        ishta.deity,
+        ishta.avatara,
+      ]]
     )
   );
 
@@ -1466,6 +1491,97 @@ function charaSection(input: MarkdownReportInput): string[] {
   return out;
 }
 
+const periodStatus = (t: number, start: Date, end: Date) =>
+  t >= start.getTime() && t < end.getTime() ? "Current" : end.getTime() <= t ? "Past" : "Future";
+
+function ashtottariSection(input: MarkdownReportInput): string[] {
+  const out = heading(2, "18a. Ashtottari Dasha (108-year cycle)");
+  const moon = input.chart.planets.find((p) => p.id === "Mo");
+  if (!input.chart.birthUtc || !moon) {
+    return [...out, "_Ashtottari dasha needs the birth instant and the Moon's longitude; it could not be computed for this chart._", ""];
+  }
+  const tree = ashtottariDasha(moon.longitude, input.chart.birthUtc);
+  const app = ashtottariApplicability(input.chart, isDayBirth(input.chart));
+  const t = input.generatedAt.getTime();
+  out.push(
+    "BPHS: eight lords (no Ketu) — Sun 6, Moon 15, Mars 8, Mercury 17, Saturn 10, Jupiter 19, Rahu 12, Venus 21 years — counted from Ardra in groups of 4/3/4/3…, with Abhijit as the 28th nakshatra. Each nakshatra holds an equal share of its lord's years; the balance is the unelapsed share. AD = MD years × AD lord's years / 108, from the MD lord.",
+    "",
+    `**Applicability:** ${app.rahuRule || app.pakshaRule ? "indicated" : "not indicated by BPHS's tests"} — ${app.detail}`,
+    ""
+  );
+  out.push(
+    ...table(
+      ["#", "Lord", "Start", "End", "Status"],
+      tree.map((p, i) => [i + 1, PLANET_NAMES[p.lord], isoDate(p.start), isoDate(p.end), periodStatus(t, p.start, p.end)])
+    )
+  );
+  const current = tree.find((p) => t >= p.start.getTime() && t < p.end.getTime());
+  if (current?.children) {
+    out.push(...heading(3, `Antardashas of the running ${PLANET_NAMES[current.lord]} dasha`));
+    out.push(
+      ...table(
+        ["Antardasha", "Start", "End", "Status"],
+        current.children.map((a) => [PLANET_NAMES[a.lord], isoDate(a.start), isoDate(a.end), periodStatus(t, a.start, a.end)])
+      )
+    );
+  }
+  return out;
+}
+
+function narayanaSection(input: MarkdownReportInput): string[] {
+  const out = heading(2, "18b. Narayana Dasha (Jaimini phalita dasha)");
+  if (!input.chart.birthUtc) {
+    return [...out, "_Narayana dasha needs the birth instant; it could not be computed for this chart._", ""];
+  }
+  const info = narayanaDasha(input.chart, input.chart.birthUtc);
+  const lagna = input.chart.ascendant.sign;
+  const t = input.generatedAt.getTime();
+  out.push(
+    "PVR Narasimha Rao's rules: opens from the stronger of the Lagna and the 7th; odd signs run forward, even signs backward (Saturn in the opening sign forces forward, Ketu reverses). Movable signs progress consecutively, fixed signs by every 6th, dual signs by kendras. Years as in Chara dasha; second cycle = 12 − first. Mahadashas only.",
+    "",
+    `**Opening:** ${signName(info.opening.sign)}, stronger than ${signName(info.opening.over)} by ${info.opening.reason}. **Direction:** ${info.forward ? "zodiacal" : "reverse"} (${info.directionReason}).`,
+    ""
+  );
+  out.push(
+    ...table(
+      ["#", "Sign", "House", "Lord used", "Years", "Cycle", "Start", "End", "Status"],
+      info.periods.map((p, i) => [
+        i + 1, signName(p.sign), houseOfSign(p.sign, lagna), PLANET_NAMES[p.lord], p.years, p.cycle,
+        isoDate(p.start), isoDate(p.end), periodStatus(t, p.start, p.end),
+      ])
+    )
+  );
+  return out;
+}
+
+function kalachakraSection(input: MarkdownReportInput): string[] {
+  const out = heading(2, "18c. Kalachakra Dasha (nakshatra-pada sign dasha)");
+  const moon = input.chart.planets.find((p) => p.id === "Mo");
+  if (!input.chart.birthUtc || !moon) {
+    return [...out, "_Kalachakra dasha needs the birth instant and the Moon's longitude; it could not be computed for this chart._", ""];
+  }
+  const periods = kalachakraDasha(moon.longitude, input.chart.birthUtc);
+  const lagna = input.chart.ascendant.sign;
+  const t = input.generatedAt.getTime();
+  const first = periods[0];
+  out.push(
+    "BPHS: each of the 108 padas owns nine dasha signs; sign years are fixed by the sign's lord (Ar/Sc 7, Ta/Li 16, Ge/Vi 9, Cn 21, Le 5, Sg/Pi 10, Cp/Aq 4). The balance is the unelapsed fraction of the Moon's pada × that pada's paramayus; after the ninth sign the dasha continues into the next pada. Named leaps (gati) are listed. Mahadashas only.",
+    "",
+    `**Opening pada:** ${NAKSHATRAS[first.nakshatra]} pada ${first.pada + 1} (${first.savya ? "savya" : "apasavya"}).`,
+    ""
+  );
+  out.push(
+    ...table(
+      ["#", "Sign", "House", "Years", "Nakshatra pada", "Gati", "Start", "End", "Status"],
+      periods.map((p, i) => [
+        i + 1, signName(p.sign), houseOfSign(p.sign, lagna), p.years, `${NAKSHATRAS[p.nakshatra]} ${p.pada + 1}`,
+        p.gati ?? DASH, isoDate(p.start), isoDate(p.end), periodStatus(t, p.start, p.end),
+      ])
+    )
+  );
+  return out;
+}
+
 const SATURN_STANCE_LABEL: Record<NonNullable<ExpertLayers["transit"]>["saturnStance"] & string, string> = {
   "sadeSati-rising": "Sade Sati — rising phase (12th from the Moon)",
   "sadeSati-peak": "Sade Sati — peak phase (over the Moon)",
@@ -1640,6 +1756,15 @@ export function buildMarkdownReport(input: MarkdownReportInput): string {
     "---",
     "",
     ...charaSection(input),
+    "---",
+    "",
+    ...ashtottariSection(input),
+    "---",
+    "",
+    ...narayanaSection(input),
+    "---",
+    "",
+    ...kalachakraSection(input),
     "---",
     "",
     ...transitSection(input),

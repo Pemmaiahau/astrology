@@ -172,6 +172,82 @@ export function doubleTransitOnSign(sign: number, juSign: number, saSign: number
   return influencesSign("Ju", juSign, sign) && influencesSign("Sa", saSign, sign);
 }
 
+/**
+ * Ishta Devata — the deity of one's final emancipation.
+ *
+ * Rule (Jaimini Upadesa Sutras 1.2, read with the Karakamsa chapter of BPHS):
+ * the 12th sign from the Karakamsa in the Navamsa ("Jivanmuktamsa") shows the
+ * Ishta Devata. A planet occupying that Navamsa sign gives the deity; with
+ * several, the one with the best Navamsa dignity (then the higher degree in
+ * its D1 sign); with none, the sign's lord — the Parashari lord, with the
+ * Jaimini co-lord noted for Scorpio and Aquarius.
+ *
+ * Deities by graha (Upadesa Sutras 1.2): Sun — Shiva; Moon — Gauri (Parvati);
+ * Mars — Skanda (Subrahmanya); Mercury and Saturn — Vishnu; Jupiter —
+ * Sambasiva (Shiva with Parvati); Venus — Lakshmi; Rahu — Durga; Ketu —
+ * Ganesha. The avatara of Vishnu each graha embodies (BPHS Ch. 2) is given
+ * beside it, since many families worship through that form.
+ */
+export const ISHTA_DEITY: Record<PlanetId, { deity: string; avatara: string }> = {
+  Su: { deity: "Shiva", avatara: "Rama" },
+  Mo: { deity: "Gauri (Parvati)", avatara: "Krishna" },
+  Ma: { deity: "Skanda (Subrahmanya)", avatara: "Narasimha" },
+  Me: { deity: "Vishnu", avatara: "Buddha" },
+  Ju: { deity: "Sambasiva (Shiva with Parvati)", avatara: "Vamana" },
+  Ve: { deity: "Lakshmi", avatara: "Parashurama" },
+  Sa: { deity: "Vishnu", avatara: "Kurma" },
+  Ra: { deity: "Durga", avatara: "Varaha" },
+  Ke: { deity: "Ganesha", avatara: "Matsya" },
+};
+
+export interface IshtaDevata {
+  /** The 12th sign from the Karakamsa. */
+  sign: number;
+  /** Planets in that sign in the Navamsa. */
+  occupants: PlanetId[];
+  /** The planet that names the deity. */
+  planet: PlanetId;
+  /** How the planet was chosen. */
+  by: "occupant" | "strongest occupant" | "lord";
+  deity: string;
+  /** The graha's avatara of Vishnu (BPHS Ch. 2). */
+  avatara: string;
+  /** Jaimini co-lord, when the sign is Scorpio or Aquarius and the lord decides. */
+  coLord?: PlanetId;
+}
+
+const D9_RANK: Record<string, number> = {
+  exalted: 8, moolatrikona: 7, own: 6, greatFriend: 5, friend: 4, neutral: 3, enemy: 2, greatEnemy: 1, debilitated: 0,
+};
+
+export function ishtaDevata(chart: ChartData, karakamsa: number, d9Dignity?: (id: PlanetId) => string | undefined): IshtaDevata {
+  const sign = (karakamsa + 11) % 12;
+  const occ = chart.planets.filter((p) => vargaSign("D9", p.longitude) === sign);
+  let planet: PlanetId;
+  let by: IshtaDevata["by"];
+  if (occ.length === 1) {
+    planet = occ[0].id;
+    by = "occupant";
+  } else if (occ.length > 1) {
+    const rank = (id: PlanetId) => D9_RANK[d9Dignity?.(id) ?? "neutral"] ?? 3;
+    planet = [...occ].sort((a, b) => rank(b.id) - rank(a.id) || b.degInSign - a.degInSign)[0].id;
+    by = "strongest occupant";
+  } else {
+    planet = SIGN_LORDS[sign];
+    by = "lord";
+  }
+  const pair = CO_LORDS[sign];
+  return {
+    sign,
+    occupants: occ.map((p) => p.id),
+    planet,
+    by,
+    deity: ISHTA_DEITY[planet].deity,
+    avatara: ISHTA_DEITY[planet].avatara,
+    coLord: by === "lord" && pair ? pair[1] : undefined,
+  };
+}
+
 export function computeJaimini(chart: ChartData): JaiminiInfo {
   // --- Chara karakas: seven planets ranked by descending degree in sign.
   // Tie-break (sub-arcsecond ties only): higher absolute longitude first,

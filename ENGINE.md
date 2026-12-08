@@ -1082,3 +1082,99 @@ The Interpretation tab now opens with an astrologer's report in a fixed format, 
 UI: `components/panels/interpretation/ReadingView.tsx`. Part 1 opens by default; every other part is **built on first open** (`withTiming: true`), because the window scans cost a few hundred milliseconds each. The scored cards, yogas and the houses table remain below as "Scores, windows and full reasoning".
 
 **Reference pin.** `verify.ts` Phase 14 reconstructs the reference chart (1986-04-11 23:50 IST, Bengaluru — Sun and Moon agree with the sample to 0.009°) and asserts 19 of its conclusions verbatim-in-substance. Known, deliberate differences from the reference: Mercury at 0°23' Pisces reads Mrita (BPHS reverses Baladi in even signs; the reference said "infant"); Vimshopaka uses the 16-varga scheme (9.15 vs the reference's 5.25); this engine's Shadbala ranks Mercury (0.81×) below Jupiter (0.88×).
+
+## 29. Parts 7–11, further yogas, Ishta Devata and three more dashas (2026-12)
+
+### 29.1 Reading parts
+
+The reading now has twelve parts. Timing moved from Part 7 to Part 12. The five new parts use the judgement layer of §28 (`judge`, `houseState`, `topicSections`, `topicTiming`) and share helpers in `reading/lifeTopic.ts`:
+- `houseFactors`: a house's factors, with the "Its lord" opener stripped so multi-house parts read cleanly.
+- `karakaFactor` and `charaKarakaFactor`.
+- `fromPointFactors`: the same house counted from the Moon, the Sun, Jupiter or Mars.
+- `vargaFactors`: the topic varga, where each lord is weighed once and the karaka is skipped when it is already a lord.
+- `conditionSubsection` and `vargaSubsection`.
+
+| Part | Builder | Draws on |
+|---|---|---|
+| 7 Children | `children.ts` | 5th, fruitful/sparing signs, Jupiter, 5th from Jupiter and the Moon, Pitru Dosha, D7; a per-planet "the children" block |
+| 8 Education | `education.ts` | 4th, 5th, 9th, Mercury and Jupiter, Saraswati/Kalanidhi/Budhaditya, D24; fields of study |
+| 9 Siblings | `siblings.ts` | 3rd and 11th re-read for the siblings (a malefic in the 3rd helps courage but not siblings), Mars, BK, D3; a separate courage block |
+| 10 Parents | `parents.ts` | Mother and father judged separately (4th/Moon/MK and 9th/Sun/PiK, D12), one verdict sentence each; never forecasts a death |
+| 11 Spirituality | `spirituality.ts` | 9th, 12th, 5th, Jupiter, Ketu, Karakamsa and the 12th from it, Pravrajya, D20; the Ishta Devata block |
+
+The cut-offs and calibration are in SOURCES.md. Health (Part 6) ignores Pitru Dosha, cancelled doshas and Nabhasa yogas.
+
+### 29.2 New engine modules
+
+All of these are additive: no existing calculation changed.
+
+- **`nabhasa.ts`** (BPHS Ch. 35). Returns Nabhasa yogas, which `detectExtendedYogas` lists as yogas. Adverse ones carry `adverse: true` and are shown with ▼, but they are not doshas.
+- **`extendedYogas.ts`** adds two things:
+  - `namedYogas`: Dharma-Karmadhipati, Kalanidhi, Chatussagara, Parvata, Kahala, Shankha and Pravrajya.
+  - `pitruDosha`: a `kind: "dosha"` finding. It can be `cancelled: true`; a cancelled finding shows as "Present but cancelled" in the export and is not counted as adverse in the UI.
+- **`jaimini.ts` → `ishtaDevata`**. Shown in the Jaimini tab, Reading Part 11 and the export §15.
+- **`ashtottari.ts`** (MD + AD, applicability), **`narayana.ts`** (MD, opening and direction reasons) and **`kalachakra.ts`** (MD, pada and gati).
+  - Shown in the Dasha tab under "Other dasha systems" (`components/panels/OtherDashas.tsx`); each system is built only when its tab is opened.
+  - Exported as §18a–18c, so the existing section numbers are unchanged.
+  - Vimshottari remains the timing spine of the reading. These dashas do not feed verdicts or timing.
+- **`shadbala.ts` → `isDayBirth`**: needed for the Ashtottari paksha rule.
+
+Verify Phase 18 pins:
+- The Nabhasa, named-yoga and Pitru Dosha rules, on hand-built charts.
+- The Ishta Devata of both reference charts.
+- The Ashtottari balance.
+- All 108 Kalachakra pada sums and the mirror relations.
+- Narayana's opening and order.
+- The twelve-part order.
+- The reading's wording: no death or childlessness wording, and no leaked "undefined".
+
+### 29.3 Not done, by choice
+
+- **Antardashas** for Kalachakra and Narayana; Kalachakra Deha/Jeeva. Authorities disagree on these rules.
+- **The 7-karaka scheme's PiK.** In that scheme BPHS calls the 5th karaka the Putrakaraka. The code keeps PiK, which the father reading uses.
+
+### 29.4 New "I want to add X" rows
+
+| I want to… | Do this |
+|---|---|
+| Add a reading part | Write `reading/<topic>.ts` returning a `ReadingPart` built from `lifeTopic.ts` helpers and `topicSections`. Add it to `PART_BUILDERS` in `reading/index.ts` and to `PART_TITLES` in `ReadingView.tsx`. Calibrate its cut-offs on the 400-chart sample, then update the part count in verify Phases 14 and 17. |
+| Add a named yoga | Add a rule to `namedYogas` in `extendedYogas.ts`, add a verify check on a hand-built chart, and measure its rate on the sample before any reading weighs it. |
+| Add a dasha system | Add a pure module that returns periods with `start` and `end`. Add a tab in `OtherDashas.tsx` and an export section numbered 18d onward. |
+
+## 30. Married Life tab — two charts read together (2026-12)
+
+A self-contained tab (`components/panels/couple/CouplePanel.tsx`). It takes:
+- Both partners' birth data.
+- The wedding date, with optional time and place.
+- When the couple met or got engaged (optional).
+- Love or arranged marriage (optional).
+- The children's dates of birth (optional).
+- Periods the couple lived apart (optional).
+
+**Isolation.** The two charts are built in the panel with `buildPartnerContext` (`data/interpretations/couple/partner.ts`), which mirrors ChartContext's pipeline. They live only in the panel's React state:
+- not in ChartContext;
+- not in localStorage;
+- not in the chart log.
+
+The panel only reads the ayanamsha, node mode and "now" from the header, plus the main chart's input for "Use the main chart". The tab is kept mounted while hidden so its inputs survive switching tabs, and it is empty after a refresh. CitySearch's own geocode cache (city names only) still applies. The only shared change is one tab entry in `app/page.tsx`. The golden snapshot is byte-identical before and after the feature.
+
+**The report** (`buildCoupleReport`, `data/interpretations/couple/couple.ts`) is written in the third person ("the husband", "the wife"). It covers marriage and family only, and like the rest of the reading it never forecasts divorce or a death. It has these parts:
+1. The two charts at a glance.
+2. Ashtakoota (`utils/astrology/ashtakoota.ts`).
+3. Mangal Dosha in both charts, including whether they balance.
+4. Each partner's own marriage and children verdicts. These reuse `marriageFactors` and `childrenFactors` with their calibrated cut-offs and are read only for the verdict and the short labels.
+5. How the two charts connect: judged factors, calibrated.
+6. The wedding:
+   - the dasha and double transit in both charts, which also tests the birth times;
+   - the Muhurta of the day;
+   - the meeting or engagement date;
+   - love-marriage signatures against the stated type.
+7. Children: whether each child's birth is shown in both charts, and windows ahead when both charts point to children (only while the wife is under 42).
+8. Periods lived apart, against the 6th, 8th and 12th.
+9. The years ahead:
+   - joint Antardasha stretches where both charts favour the marriage;
+   - stretches where both are under pressure;
+   - overlapping Sade Sati.
+10. Overall verdict and confidence. Confidence drops when the wedding is not shown in a chart.
+
+Verify Phase 19 pins the Ashtakoota tables, two hand-worked matches, and the report on the two reference charts as a test couple.

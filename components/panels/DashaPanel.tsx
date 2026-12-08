@@ -6,6 +6,7 @@ import { useChart } from "@/components/context/ChartContext";
 import { openingBalanceYears } from "@/utils/astrology/dasha";
 import { PLANET_NAMES, PLANET_SANSKRIT } from "@/utils/astrology/constants";
 import type { DashaPeriod } from "@/utils/astrology/types";
+import OtherDashas from "./OtherDashas";
 
 function fmt(d: Date): string {
   return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
@@ -106,6 +107,7 @@ export default function DashaPanel() {
           <PeriodRow key={`${md.lord}-${i}`} period={md} now={now} depth={0} />
         ))}
       </div>
+      <OtherDashas />
     </div>
   );
 }

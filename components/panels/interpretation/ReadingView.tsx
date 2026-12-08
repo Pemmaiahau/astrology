@@ -16,6 +16,11 @@ const PART_TITLES: Record<string, string> = {
   marriage: "Marriage, spouse and relationships",
   foreign: "Foreign travel and settlement",
   health: "Health and things to watch",
+  children: "Children and progeny",
+  education: "Education and learning",
+  siblings: "Siblings, courage and initiative",
+  parents: "Parents — mother and father",
+  spirituality: "Spirituality, dharma and the inner life",
   timing: "Timing outlook",
 };
 
@@ -78,7 +83,7 @@ function PartBody({ part }: { part: ReadingPart }) {
 /**
  * One part, built only once it is opened: the build includes the timing
  * scans (dashas, Chara/Yogini cross-checks, transits), which are too heavy to
- * run for all seven parts on every chart change.
+ * run for all twelve parts on every chart change.
  */
 function LazyPart({ rc, index, defaultOpen }: { rc: ReadingContext; index: number; defaultOpen: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -103,7 +108,7 @@ function LazyPart({ rc, index, defaultOpen }: { rc: ReadingContext; index: numbe
   );
 }
 
-/** The astrologer's report: seven parts, each weighed evidence, verdict and timing. */
+/** The astrologer's report: twelve parts, each weighed evidence, verdict and timing. */
 export default function ReadingView() {
   const { chart } = useChart();
   const rc = useReadingContext();

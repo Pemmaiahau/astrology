@@ -41,7 +41,8 @@ export function healthFactors(rc: ReadingContext): Factor[] {
   for (const id of inSign(rc, (lagna + 7) % 12).filter((x) => ["Sa", "Ma", "Ra", "Ke", "Su"].includes(x))) {
     f.push({ text: `${name(id)} in the 8th: watch ${PLANET_BODY[id]}; problems can come suddenly.`, w: -0.5, short: `${name(id)} in the 8th` });
   }
-  for (const d of rc.extended.filter((x) => x.kind === "dosha" && !x.key.startsWith("gandanta")).slice(0, 2)) {
+  // Pitru Dosha is about the father and lineage, not the body; it is read in Part 10.
+  for (const d of rc.extended.filter((x) => x.kind === "dosha" && !x.cancelled && !x.key.startsWith("gandanta") && x.key !== "pitru").slice(0, 2)) {
     f.push({ text: `${d.name} is present.`, w: -0.4, short: d.name });
   }
   return f;

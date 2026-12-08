@@ -15,7 +15,7 @@ import { ownedHouses } from "@/utils/astrology/yogas";
 import { HOUSE_GOVERNS, PLANET_SIGNIFIES } from "../significations";
 
 /**
- * The astrologer's report — "Part 1: Personality … Part 7: Timing" — built as
+ * The astrologer's report — "Part 1: Personality … Part 12: Timing" — built as
  * headed subsections, each a factual lead (degrees, nakshatra, strength
  * figures) followed by what it gives, and a closing summary.
  *

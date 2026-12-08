@@ -211,6 +211,11 @@ function dayFrame(chart: ChartData): DayFrame | null {
   };
 }
 
+/** Day (sunrise→sunset) or night birth, from the same frame Kala bala uses; null without a birth anchor. */
+export function isDayBirth(chart: ChartData): boolean | null {
+  return dayFrame(chart)?.isDay ?? null;
+}
+
 function clamp01(x: number): number {
   return Math.max(0, Math.min(1, x));
 }
