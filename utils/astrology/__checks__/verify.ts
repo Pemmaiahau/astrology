@@ -137,6 +137,7 @@ import { resolveHouses } from "../rectification/eventRules";
 import type { AutoInputState, AyanamshaId, PlanetId, PlanetPosition } from "../types";
 import { ashtakoota as ashtakoota19, maitriPoints as maitriPoints19, NAK_GANA as NAK_GANA19, NAK_YONI as NAK_YONI19, nadiOf as nadiOf19, YONI_TABLE as YONI_TABLE19 } from "../ashtakoota";
 import { dashakoota as dashakoota19 } from "../dashakoota";
+import { buildReadingMarkdown as buildReadingMarkdown20, cleanText as cleanText20 } from "../../export/readingReport";
 import { buildCoupleReport as buildCoupleReport19 } from "../../../data/interpretations/couple/couple";
 import { buildPartnerContext as buildPartnerContext19 } from "../../../data/interpretations/couple/partner";
 
@@ -4483,6 +4484,48 @@ console.log("\n=== Phase 6: birth time rectification ===");
   check("Couple report never forecasts divorce or a death", !/divorce|\bdeath|\bdie[sd]?\b|widow/i.test(flat19));
   check("Couple report reads marriage and family only (no Intimacy layer)", !/intima|sexual|bedroom/i.test(flat19));
   check("Couple report: no wedding date caps confidence at Medium", buildCoupleReport19({ husband: hc, wife: wc }, { husband: H, wife: W, marriage: null, children: [], apart: [] }, "mean").confidence !== "High");
+}
+
+// ---------------------------------------------------------------------------
+// Phase 20 (2026-12): the client reading PDF — the Interpretation tab written
+// up without calculation figures. Content only; the PDF layout is not run here.
+// ---------------------------------------------------------------------------
+{
+  console.log("\n=== Phase 20: Client reading report ===");
+  check("Clean: a Shadbala aside goes, the reading stays",
+    cleanText20("Condition: strong (the strongest planet by Shadbala (1.44×), in its own sign in the Navamsa), so Mars delivers these results fully.") === "Condition: strong, so Mars delivers these results fully.");
+  check("Clean: a sentence that is only a figure is dropped", cleanText20("The 10th has SAV 28, only average.") === null);
+  check("Clean: Chara and Yogini drop out of an agreement, the Vimshottari period and its end date stay",
+    cleanText20("Three systems agree. Rahu–Venus (the 11th lord and the Amatyakaraka, to Jun 2028), Chara Aries antardasha (the 10th house, Dec 2025 – Dec 2026) and Yogini Mars, the 10th lord (Mar 2026 – Jan 2027) all point to career activity. High confidence.")
+      === "Rahu–Venus (to Jun 2028) points to career activity. High confidence.");
+  check("Clean: an agreement carried only by Chara and Yogini is dropped whole",
+    cleanText20("Two systems agree. Chara Sagittarius dasha (holding Jupiter, 2022–34) and Yogini Mars, the 5th lord (Mar 2026 – Jan 2027) all point to progeny matters. Progeny matters: conception. Medium confidence.") === null);
+  check("Clean: exact degrees become the sign", cleanText20("Moon sits in your 6th house at 22°42' Sagittarius, which is an enemy's sign.") === "Moon sits in your 6th house in Sagittarius, which is an enemy's sign.");
+  check("Clean: a divisional-chart position inside a Rashi sentence goes",
+    cleanText20("Rahu–Mars (Nov 2030 – Dec 2031): Mars is the 5th lord and in the D7 12th — concern over children.") === "Rahu–Mars (Nov 2030 – Dec 2031): Mars is the 5th lord — concern over children.");
+
+  const now20 = new Date("2026-12-11T00:00:00Z");
+  const rc20 = buildPartnerContext19({ name: "Sample", gender: "male", dateISO: "1984-12-23", time: "20:38", place: { name: "Madikeri", lat: 12.4244, lon: 75.7382, timezone: "Asia/Kolkata" } } as AutoInputState, "lahiri", "mean", now20)!;
+  const c20 = rc20.chart;
+  const houses20 = interpretFullChart(c20, rc20.strengths, { vargas: rc20.vargas, shadbala: rc20.shadbala, bhavaBala: rc20.bhavaBala, ashtakavarga: rc20.av, jaimini: rc20.jaimini });
+  const caut20 = buildCautionsReport(c20, rc20.strengths, rc20.shadbala, rc20.yogas, rc20.dashaTree, now20, { extended: rc20.extended, special: rc20.special });
+  const luck20 = buildLuckyReport(c20, rc20.strengths, rc20.shadbala, computeNumerology(c20.meta.localDateTime?.slice(0, 10), c20.meta.name, c20.meta.gender, "chaldean"));
+  const md20 = buildReadingMarkdown20({ rc: rc20, houses: houses20, cautions: caut20, lucky: luck20 });
+  const h2 = [...md20.matchAll(/^## (.+)$/gm)].map((m) => m[1].replace(/^\d+\. /, ""));
+  check("Reading report: sections in order",
+    h2.join(" | ") === "About this report | Your chart at a glance | Your nature and personality | Career, profession and status | Wealth, income and property | Marriage, spouse and relationships | Foreign travel and settlement | Health and well-being | Children | Education and learning | Siblings, courage and initiative | Parents: mother and father | Spirituality and the inner life | Special combinations (yogas) in your chart | The periods of your life | Things to watch, and what helps | Favourable colours, days, numbers and directions | Your twelve houses in detail | Terms used in this report",
+    h2.join(" | "));
+  const leftover = md20.match(/Shadbala|\bSAV\b|Bhava Bala|\brupas?\b|Drik Bala|Argala|\bD\d{1,2}\b|\bA\d{1,2}\b|Navamsa|Karakamsa|\bChara\b|Yogini|Sookshma|Pratyantar|avastha|Vimshopaka|Ashtakavarga|\d+°|\d+'|×|out of 100|BPHS/g);
+  check("Reading report: no calculation figures, divisional charts or cross-check systems", !leftover, leftover?.slice(0, 5).join(", "));
+  check("Reading report: no undefined / NaN / empty asides", !/undefined|NaN|\(\s*\)/.test(md20));
+  check("Reading report: key facts name the Lagna, Moon sign, nakshatra and running period",
+    md20.includes("| Ascendant (Lagna) | Cancer |") && md20.includes("| Moon sign (Rashi) | Sagittarius |") && md20.includes("| Birth star (Nakshatra) | Purva Ashadha |") && md20.includes("| Current period | Rahu Mahadasha, Venus Antardasha (until Jun 2028) |"));
+  check("Reading report: every life area carries its verdict and timing",
+    (md20.match(/^\*\*Overall: (?:Strong|Good|Mixed|Weak) promise\.\*\*/gm) ?? []).length === 10 && (md20.match(/^### The years ahead$/gm) ?? []).length === 10);
+  check("Reading report: all twelve houses and every caution with its remedy",
+    (md20.match(/^### \d+(?:st|nd|rd|th) House — /gm) ?? []).length === 12 && (md20.match(/^\*\*What helps:\*\*/gm) ?? []).length === caut20.cautions.length);
+  check("Reading report: all four Mahadashas ahead survive the clean-up",
+    ["Rahu", "Jupiter", "Saturn", "Mercury"].every((l) => md20.includes(`- ${l} Mahadasha, `)));
 }
 
 // ---------------------------------------------------------------------------

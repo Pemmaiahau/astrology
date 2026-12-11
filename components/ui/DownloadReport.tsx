@@ -6,8 +6,12 @@ import { useChart } from "@/components/context/ChartContext";
 import { logChartExport } from "@/utils/log/chartLog";
 
 /**
- * Downloads the whole cast chart as one Markdown document, or as a PDF of that
- * same document with the charts drawn in.
+ * Two downloads with two readers in mind:
+ * - Markdown: the whole technical export (every computed layer), the file to
+ *   hand to an AI assistant or another astrologer.
+ * - PDF: the client reading: the Rashi chart and the Interpretation tab
+ *   written up in plain language (`utils/export/readingReport.ts`), with no
+ *   calculation tables.
  *
  * The builder and the two gated report modules are imported at click time
  * rather than at module scope. Between them they pull in the divisional,
@@ -30,6 +34,10 @@ export default function DownloadReport() {
     setBusy(format);
     setError(null);
     try {
+      if (format === "pdf") {
+        await downloadReading();
+        return;
+      }
       const { buildMarkdownReport, markdownReportFilename } = await import(
         "@/utils/export/markdownReport"
       );
@@ -71,28 +79,7 @@ export default function DownloadReport() {
         speculation, intimacy, expert, generatedAt: now,
       });
 
-      let file: Blob;
-      let filename = markdownReportFilename(chart);
-      if (format === "pdf") {
-        const { buildPdfReport } = await import("@/utils/export/pdfReport");
-        file = await buildPdfReport({ markdown, chart, vargas, layout: ctx.chartLayout });
-        filename = filename.replace(/\.md$/, ".pdf");
-      } else {
-        file = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
-      }
-
-      const url = URL.createObjectURL(file);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-
-      // After the file is handed over, never before: a download that succeeded
-      // is the event being recorded, and the call itself is non-blocking.
-      logChartExport(ctx.committed);
+      save(new Blob([markdown], { type: "text/markdown;charset=utf-8" }), markdownReportFilename(chart));
     } catch (err) {
       setError(
         `The report could not be built: ${err instanceof Error ? err.message : String(err)}`
@@ -100,6 +87,71 @@ export default function DownloadReport() {
     } finally {
       setBusy(null);
     }
+  }
+
+  /**
+   * The client reading. It reuses the context's computed layers and the same
+   * builders the Interpretation tab renders, so the PDF and the tab cannot
+   * disagree; nothing is recalculated here.
+   */
+  async function downloadReading() {
+    if (!chart) return;
+    const [
+      { buildReadingContext },
+      { buildCautionsReport },
+      { buildLuckyReport },
+      { computeNumerology },
+      { buildReadingMarkdown, readingReportFilename },
+      { buildPdfReport },
+    ] = await Promise.all([
+      import("@/data/interpretations/reading"),
+      import("@/data/interpretations/cautions"),
+      import("@/data/interpretations/lucky"),
+      import("@/utils/astrology/numerology"),
+      import("@/utils/export/readingReport"),
+      import("@/utils/export/pdfReport"),
+    ]);
+    const rc = buildReadingContext({
+      chart,
+      ayanamsha: ctx.ayanamsha,
+      now: ctx.now,
+      vargas: ctx.vargas,
+      jaimini: ctx.jaimini,
+      shadbala: ctx.shadbala,
+      bhavaBala: ctx.bhavaBala,
+      av: ctx.ashtakavarga,
+      strengths: ctx.strengths,
+      yogas: ctx.yogas,
+      extended: ctx.extendedYogas,
+      special: ctx.specialPoints,
+      dashaTree: ctx.dashaTree,
+      confirm: ctx.confirm,
+    });
+    const cautions = buildCautionsReport(chart, ctx.strengths, ctx.shadbala, ctx.yogas, ctx.dashaTree, ctx.now, {
+      extended: ctx.extendedYogas,
+      special: ctx.specialPoints,
+    });
+    // The Lucky card's default system, so the PDF matches the tab as first shown.
+    const numerology = computeNumerology(chart.meta.localDateTime?.slice(0, 10), chart.meta.name, chart.meta.gender, "chaldean");
+    const lucky = buildLuckyReport(chart, ctx.strengths, ctx.shadbala, numerology);
+    const markdown = buildReadingMarkdown({ rc, houses: ctx.houseReadings, cautions, lucky });
+    const file = await buildPdfReport({ markdown, chart, vargas: ctx.vargas, layout: ctx.chartLayout, charts: "rashi" });
+    save(file, readingReportFilename(chart.meta.name, chart.meta.localDateTime));
+  }
+
+  function save(file: Blob, filename: string) {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+
+    // After the file is handed over, never before: a download that succeeded
+    // is the event being recorded, and the call itself is non-blocking.
+    logChartExport(ctx.committed);
   }
 
   return (
@@ -125,9 +177,9 @@ export default function DownloadReport() {
         </button>
       </div>
       <p className="text-[11px] leading-relaxed text-fg-faint">
-        Every computed layer — positions, panchang, vargas, yogas, doshas, Shadbala, Ashtakavarga,
-        Jaimini and the full Vimshottari tree. The PDF adds the charts, in the chart style selected
-        above; the Markdown file is the one to hand to an AI assistant.
+        The PDF is your written reading: the Rashi chart (in the style selected above) and every
+        life area from the Interpretation tab, in plain language. The Markdown file holds every
+        computed layer and table, and is the one to hand to an AI assistant.
       </p>
       {error && <p className="text-[11px] leading-relaxed text-bad-strong">{error}</p>}
     </div>

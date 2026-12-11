@@ -267,6 +267,12 @@ export interface PdfReportInput {
   layout: ChartLayout;
   /** Base64 font files; fetched from `public/fonts` when omitted. */
   fonts?: PdfFonts;
+  /**
+   * "all" (default): the technical export, with D1 and D9 on the opening page
+   * and the varga grid. "rashi": the client reading, with the Rashi chart
+   * alone on the opening page and no calculation figures in the subtitle.
+   */
+  charts?: "all" | "rashi";
 }
 
 export async function buildPdfDocument(input: PdfReportInput): Promise<jsPDF> {
@@ -324,6 +330,7 @@ export async function buildPdfDocument(input: PdfReportInput): Promise<jsPDF> {
   const titleText = title?.kind === "heading" ? title.text : "Vedic Birth Chart";
   const name = chart.meta.name?.trim() || "Unnamed chart";
   doc.setProperties({ title: titleText, creator: "Jyotisha Studio" });
+  const rashiOnly = input.charts === "rashi";
 
   // --- Opening page: the two charts everything else is read against.
   doc.setFont(FONT, "bold").setFontSize(17);
@@ -334,12 +341,14 @@ export async function buildPdfDocument(input: PdfReportInput): Promise<jsPDF> {
   setColor(doc, MUTED);
   const moon = chart.planets.find((p) => p.id === "Mo");
   doc.text(
-    [
-      chart.meta.localDateTime,
-      chart.meta.place,
-      `Lagna ${SIGNS[chart.ascendant.sign]} ${fmtDeg(chart.ascendant.degInSign)}`,
-      moon ? `Moon ${SIGNS[moon.sign]}, ${NAKSHATRAS[moon.nakshatra]} p${moon.pada}` : null,
-    ]
+    (rashiOnly
+      ? [chart.meta.localDateTime, chart.meta.place]
+      : [
+          chart.meta.localDateTime,
+          chart.meta.place,
+          `Lagna ${SIGNS[chart.ascendant.sign]} ${fmtDeg(chart.ascendant.degInSign)}`,
+          moon ? `Moon ${SIGNS[moon.sign]}, ${NAKSHATRAS[moon.nakshatra]} p${moon.pada}` : null,
+        ])
       .filter(Boolean)
       .join("  ·  "),
     MARGIN,
@@ -349,17 +358,18 @@ export async function buildPdfDocument(input: PdfReportInput): Promise<jsPDF> {
   y += 22;
 
   const gap = 15;
-  const size = (textW() - gap) / 2;
+  const size = rashiOnly ? Math.min(textW(), 330) : (textW() - gap) / 2;
+  const chartX = rashiOnly ? (pageW() - size) / 2 : MARGIN;
   const captioned = (text: string, x: number, at: number) => {
     doc.setFont(FONT, "bold").setFontSize(9);
     setColor(doc, HEADING);
     doc.text(text, x, at, { baseline: "top" });
   };
-  captioned("Rashi (D-1)", MARGIN, y);
-  const d9 = vargas?.charts.D9;
+  captioned(rashiOnly ? "Rashi chart (birth chart)" : "Rashi (D-1)", chartX, y);
+  const d9 = rashiOnly ? undefined : vargas?.charts.D9;
   if (d9) captioned("Navamsa (D-9)", MARGIN + size + gap, y);
   y += 15;
-  drawChart(doc, rashiModel(chart), layout, MARGIN, y, size, {
+  drawChart(doc, rashiModel(chart), layout, chartX, y, size, {
     centre: [name, `${SIGNS[chart.ascendant.sign]} Lagna`, AYANAMSHA_SHORT[chart.meta.ayanamsha]],
   });
   if (d9) {
@@ -371,7 +381,9 @@ export async function buildPdfDocument(input: PdfReportInput): Promise<jsPDF> {
   doc.setFont(FONT, "normal").setFontSize(7);
   setColor(doc, MUTED);
   doc.text(
-    `${layout === "north" ? "Houses fixed, Lagna at the top; numbers are signs (1 = Aries). " : ""}Green: exalted, moolatrikona or own sign. Red: debilitated. R retrograde, C combust, W+/W− graha yuddha won/lost, ★ vargottama.`,
+    rashiOnly
+      ? `${layout === "north" ? "Houses fixed, Lagna at the top; numbers are signs (1 = Aries). " : "Signs fixed; the Lagna house is shaded. "}Asc marks the Lagna; each planet shows its degree in the sign. Green: exalted, moolatrikona or own sign. Red: debilitated. R retrograde, C combust${chart.planets.some((p) => p.warWith) ? ", W+/W− planetary war won or lost" : ""}.`
+      : `${layout === "north" ? "Houses fixed, Lagna at the top; numbers are signs (1 = Aries). " : ""}Green: exalted, moolatrikona or own sign. Red: debilitated. R retrograde, C combust, W+/W− graha yuddha won/lost, ★ vargottama.`,
     MARGIN,
     y,
     { baseline: "top", maxWidth: textW() }
@@ -406,7 +418,7 @@ export async function buildPdfDocument(input: PdfReportInput): Promise<jsPDF> {
     if (block.kind === "heading") {
       const size = block.level === 2 ? 12.5 : block.level === 3 ? 10 : 9;
       // The chart grid has to open under its own heading, not on the next page.
-      const opensGrid = vargas !== null && block.level === 2 && /Divisional Charts/.test(block.text);
+      const opensGrid = !rashiOnly && vargas !== null && block.level === 2 && /Divisional Charts/.test(block.text);
       ensure(size * 5 + (opensGrid ? VARGA_GRID_ROW : 0));
       y += block.level === 2 ? 10 : 6;
       doc.setFont(FONT, "bold").setFontSize(size);
@@ -417,7 +429,7 @@ export async function buildPdfDocument(input: PdfReportInput): Promise<jsPDF> {
       if (block.level === 2) {
         doc.setDrawColor(...LINE).setLineWidth(0.5).line(MARGIN, y, pageW() - MARGIN, y);
         y += 7;
-        if (opensGrid) drawVargaGrid(vargas);
+        if (opensGrid && vargas) drawVargaGrid(vargas);
       }
     } else if (block.kind === "paragraph" || block.kind === "bullet") {
       setColor(doc, INK);
