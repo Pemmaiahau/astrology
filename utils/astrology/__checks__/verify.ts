@@ -126,6 +126,11 @@ import {
 } from "../eventTiming";
 import { LIFE_EVENTS, LIFE_EVENT_BY_KEY } from "../../../data/interpretations/lifeEventRules";
 import { buildLifeEventTimeline } from "../../../data/interpretations/lifeEvents";
+import { marriageFactors as marriageFactors21 } from "../../../data/interpretations/reading/marriage";
+import { healthFactors as healthFactors21 } from "../../../data/interpretations/reading/health";
+import { judge as judge21 } from "../../../data/interpretations/reading/judge";
+import { verdictStability as verdictStability21 } from "../../../data/interpretations/stability";
+import { EVENT_RULES as EVENT_RULES21, resolveHouses as resolveHouses21 } from "../rectification/eventRules";
 import { buildSpeculationDepth } from "../../../data/interpretations/speculationDepth";
 import { buildIntimacyDepth } from "../../../data/interpretations/intimacyDepth";
 import { buildSpeculationReport, speculationYearWindows } from "../../../data/interpretations/speculation";
@@ -4200,9 +4205,11 @@ console.log("\n=== Phase 6: birth time rectification ===");
   check("Reference reading: career verdict is Strong with High confidence",
     part("career").verdict?.word === "Strong promise" && part("career").verdict?.confidence === "High", JSON.stringify(part("career").verdict));
   has17("career: senior-specialist authority, not a top political position", "career", "Verdict", "Senior-specialist or managerial authority is indicated rather than a top political-style position.");
-  has17("career now: three systems agree (Rahu–Venus, Chara Aries, Yogini Mars)", "career", "Timing: now", /Three systems agree\. Rahu–Venus .*Chara Aries antardasha .*Yogini Mars/);
-  has17("career past: Mars Mahadasha with Chara Aries", "career", "Timing: past", "The Mars Mahadasha (2006–13), together with Chara Aries (2004–14)");
-  has17("career ahead: Rahu–Sun is a pressure period", "career", "Timing: ahead", /Rahu–Sun \([^)]*\): .*career pressure/);
+  // Timing comes from the shared engine (promise + dasha + double transit), so
+  // these pin its conclusions rather than the older dasha-relevance wording.
+  has17("career now: Rahu–Venus is a window, Yogini and Chara agree", "career", "Timing: now", /Rahu–Venus \(to [^)]+\) is a window for .* now: .*Yogini and Chara dasha agree/);
+  has17("career past: a Mars-Mahadasha sub-period was a career window", "career", "Timing: past", /Mars–\w+ \(20(0[6-9]|1[0-3])[^)]*\) was a window for /);
+  has17("career ahead: the Jupiter Mahadasha opens with career windows", "career", "Timing: ahead", /Jupiter–(Jupiter|Saturn) \([^)]*203\d[^)]*\) is a window for /);
   has17("career ahead: double transit on the 10th from Jun 2027", "career", "Timing: ahead", /Jun 2027 – Oct 2027.*Saturn transits Aries while Jupiter in Leo aspects Aries — a double transit on the 10th/);
 
   // Wealth.
@@ -4229,7 +4236,7 @@ console.log("\n=== Phase 6: birth time rectification ===");
   has17("D9 Venus with Saturn and Ketu", "marriage", "Opposing", "In D9, Venus is with Saturn and Ketu, giving a duty-bound marriage with phases of emotional distance.");
   has17("Mangal Dosha from the Lagna", "marriage", "Opposing", "Mangal Dosha forms from the Lagna");
   has17("Spouse: practical, hardworking, responsible", "marriage", "Spouse", /practical, hardworking, responsible/);
-  has17("Most likely marriage window in the Mars Mahadasha, inside Chara Aries", "marriage", "Timing: past", /Most likely marriage window: 20(0[6-9]|1[0-3])–20(1[0-3]).*Mars Mahadasha.*Mars–Saturn.*Mars–Venus.*Chara Aries/);
+  has17("Most likely marriage window in the Mars Mahadasha, Chara confirming", "marriage", "Timing: past", /Most likely marriage window: 20(0[6-9]|1[0-3])–20(1[0-3]), the Mars–(Saturn|Venus) period\..*Chara dasha agree/);
   has17("Rahu enters Capricorn (the 7th) in Dec 2026", "marriage", "Timing: ahead", /Rahu enters Capricorn \(the 7th\) on \d+ Dec 2026/);
   has17("Rahu passes over natal Venus in early 2027", "marriage", "Timing: ahead", /Rahu passes over natal Venus \(23° Capricorn\) around (Feb|Mar|Apr|May) 2027/);
   has17("Marriage verdict: lasting, built on duty and shared goals", "marriage", "Verdict", "A lasting marriage built on duty and shared goals");
@@ -4526,6 +4533,82 @@ console.log("\n=== Phase 6: birth time rectification ===");
     (md20.match(/^### \d+(?:st|nd|rd|th) House — /gm) ?? []).length === 12 && (md20.match(/^\*\*What helps:\*\*/gm) ?? []).length === caut20.cautions.length);
   check("Reading report: all four Mahadashas ahead survive the clean-up",
     ["Rahu", "Jupiter", "Saturn", "Mercury"].every((l) => md20.includes(`- ${l} Mahadasha, `)));
+}
+
+// ---------------------------------------------------------------------------
+// Phase 21: one timing engine, window tiers and the adversity gates.
+// Every screen times events through eventTiming.ts; a "window" needs natal
+// promise, a signifying dasha lord and the Guru–Shani double transit (from the
+// Lagna or the Moon, on the houses or their lords); adversities are shown only
+// when the chart carries the affliction.
+// ---------------------------------------------------------------------------
+{
+  console.log("\n=== Phase 21: one timing engine, tiers and adversity gates ===");
+  const now21 = new Date("2026-12-18T00:00:00Z");
+  let seed21 = 9001;
+  const rnd21 = () => ((seed21 = (seed21 * 1103515245 + 12345) % 2147483648) / 2147483648);
+  let cardsOff = 0, bgLoud = 0, lowPromiseWin = 0, divorceBad = 0, divorceEarly = 0, illnessBad = 0, adversityOver = 0, remarriageBad = 0, n21 = 0;
+  for (let i = 0; i < 24; i++) {
+    const y = 1960 + Math.floor(rnd21() * 45), m = 1 + Math.floor(rnd21() * 12), d = 1 + Math.floor(rnd21() * 28);
+    const hh = Math.floor(rnd21() * 24), mm = Math.floor(rnd21() * 60);
+    const rc = buildPartnerContext19({ name: "P", gender: rnd21() < 0.5 ? "male" : "female",
+      dateISO: `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, time: `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`,
+      place: { name: "Delhi", lat: 28.6139, lon: 77.209, timezone: "Asia/Kolkata" } } as AutoInputState, "lahiri", "mean", now21);
+    if (!rc?.dashaTree) continue;
+    n21++;
+    const tl = buildLifeEventTimeline({ chart: rc.chart, dashaTree: rc.dashaTree, ayanamsha: "lahiri", ashtakavarga: rc.av,
+      shadbala: rc.shadbala, bhavaBala: rc.bhavaBala, strengths: rc.strengths, jaimini: rc.jaimini, vargas: rc.vargas, reading: rc, now: now21 });
+    const by = (k: string) => tl.entries.filter((e) => e.key === k);
+    const mar = by("marriage");
+    // The Marriage card is a subset of the Life Events marriage windows.
+    for (const w of marriageTimingWindows(rc.chart, rc.dashaTree, "lahiri", rc.av, rc.jaimini, now21)) {
+      if (!mar.some((e) => e.window.start.getTime() === w.start.getTime() && e.window.tier === w.tier)) cardsOff++;
+    }
+    for (const e of tl.entries) {
+      if (e.window.tier === "background" && (e.window.confidence > 45 || e.window.grade === "strong")) bgLoud++;
+      const promise = tl.promises.find((p) => p.key === e.key)!;
+      if (e.window.tier === "window" && promise.score < 45 && !["illness", "accident", "litigation", "divorce", "breakup", "jobLoss"].includes(e.key)) lowPromiseWin++;
+    }
+    const ml = judge21(marriageFactors21(rc), { strong: 3.2, good: -0.3, weak: -3.6 }).level;
+    const div = by("divorce");
+    if (div.length && ml !== "weak") divorceBad++;
+    if (div.length && (!mar.length || div[0].window.start < mar[0].window.start)) divorceEarly++;
+    if (by("remarriage").length && !div.length && ml !== "weak") remarriageBad++;
+    const hl = judge21(healthFactors21(rc), { strong: 2.9, good: -0.1, weak: -2.8 }).level;
+    if (by("illness").length && hl !== "weak" && hl !== "mixed") illnessBad++;
+    for (const k of ["illness", "accident", "litigation", "divorce"]) if (by(k).length > 2) adversityOver++;
+  }
+  check("One engine: every Marriage-card window is a Life Events marriage window with the same tier", cardsOff === 0, `${cardsOff} off over ${n21} charts`);
+  check("Tiers: a background period never grades strong or exceeds 45% confidence", bgLoud === 0, `${bgLoud}`);
+  check("Tiers: no window-tier period for a chart whose natal promise is below 45", lowPromiseWin === 0, `${lowPromiseWin}`);
+  check("Gates: divorce is shown only under a weak marriage reading", divorceBad === 0, `${divorceBad}`);
+  check("Gates: no divorce window before the first marriage window", divorceEarly === 0, `${divorceEarly}`);
+  check("Gates: remarriage only where separation is indicated", remarriageBad === 0, `${remarriageBad}`);
+  check("Gates: illness is shown only under a weak or mixed health reading", illnessBad === 0, `${illnessBad}`);
+  check("Gates: at most two windows for each adversity", adversityOver === 0, `${adversityOver}`);
+
+  // The 1st house is protection, never an obstructor or a health trigger.
+  check("Childbirth rule: the 1st is not an obstructing house",
+    !resolveHouses21(EVENT_RULES21.childbirth.negatingHouses).includes(1));
+  const ref21 = buildPartnerContext19({ name: "Sample", gender: "male", dateISO: "1984-12-23", time: "20:38", place: { name: "Madikeri", lat: 12.4244, lon: 75.7382, timezone: "Asia/Kolkata" } } as AutoInputState, "lahiri", "mean", now21)!;
+  const health21 = buildReading14(ref21, { withTiming: true }).find((p) => p.key === "health")!;
+  const htxt = health21.subsections.filter((s) => s.heading.startsWith("Timing")).flatMap((s) => s.bullets).join("\n");
+  check("Health timing: a good health reading singles out no illness period", /No health-sensitive period is singled out/.test(htxt), htxt.slice(0, 160));
+  check("Health timing: the Lagna lord is never named as a health trigger", !/Lagna lord[^.]*(health-sensitive|pressure)/.test(htxt));
+
+  // ±10-minute verdict stability: a verdict is flagged only when it changes.
+  const refInput21 = { name: "Sample", gender: "male", dateISO: "1984-12-23", time: "20:38", place: { name: "Madikeri", lat: 12.4244, lon: 75.7382, timezone: "Asia/Kolkata" } } as AutoInputState;
+  const st21 = verdictStability21(refInput21, "lahiri", "mean", now21);
+  const flags21 = st21 ? Object.values(st21.flags) : [];
+  check("Stability: every flagged verdict really differs at −10 or +10 minutes",
+    !!st21 && flags21.every((f) => f.earlier !== f.now || f.later !== f.now), JSON.stringify(flags21.map((f) => [f.key, f.earlier, f.now, f.later])));
+  check("Stability: unflagged verdicts are identical at both ends (reference: marriage and career move, health does not)",
+    !!st21 && !!st21.flags.marriage && !!st21.flags.career && !st21.flags.health && st21.lagna === null, Object.keys(st21?.flags ?? {}).join(","));
+  check("Stability: memoised per input (second call returns the same object)", verdictStability21(refInput21, "lahiri", "mean", now21) === st21);
+  const houses21 = interpretFullChart(ref21.chart, ref21.strengths, { vargas: ref21.vargas, shadbala: ref21.shadbala, bhavaBala: ref21.bhavaBala, ashtakavarga: ref21.av, jaimini: ref21.jaimini });
+  const md21 = buildReadingMarkdown20({ rc: ref21, houses: houses21, cautions: null, lucky: null, stability: st21 });
+  check("Stability in the PDF: uncertain areas carry the note under their verdict, and the intro says what was checked",
+    (md21.match(/^_Uncertain: depends on the exact birth time\./gm) ?? []).length === flags21.length && /re-checked with the birth time 10 minutes earlier and later/.test(md21));
 }
 
 // ---------------------------------------------------------------------------

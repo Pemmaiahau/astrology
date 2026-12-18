@@ -74,6 +74,7 @@ export function childrenPart(rc: ReadingContext, withTiming: boolean): ReadingPa
 
   const timing = withTiming
     ? topicTiming(rc, {
+        events: [{ key: "childbirth", label: "the birth of a child" }],
         anchor: 5,
         houses: [9, 2],
         karakas: [{ id: "Ju", label: "the karaka of children" }],

@@ -1,14 +1,14 @@
-import { AGE_BANDS, agePriorFor, dateAtAge } from "@/utils/astrology/ageBands";
 import type { AshtakavargaResult } from "@/utils/astrology/ashtakavarga";
 import { PLANET_NAMES, SIGN_LORDS, SIGNS } from "@/utils/astrology/constants";
 import { aspectedSigns } from "@/utils/astrology/aspects";
-import { findActivationWindows } from "@/utils/astrology/scan";
 import type { PlanetStrength } from "@/utils/astrology/strength";
 import { vargaPositionOf, type VargaSet } from "@/utils/astrology/varga";
 import type { AyanamshaId, ChartData, DashaPeriod, PlanetId, YogaFinding } from "@/utils/astrology/types";
 import type { Evidence, RankedItem, SectionExtras, SectionReport, TimingWindow } from "./report";
-import { plain, toTimingWindow, verdictOf } from "./report";
+import { plain, verdictOf } from "./report";
 import { ordinal } from "./synthesis";
+import { eventToTimingWindow, scanEvent, timingContextFor } from "./eventWindows";
+import { LIFE_EVENT_BY_KEY } from "./lifeEventRules";
 
 /**
  * Sources of income.
@@ -251,22 +251,18 @@ export function wealthTimingWindows(
   streamKey: string,
   now: Date
 ): TimingWindow[] {
-  if (!dashaTree || !chart.birthUtc) return [];
   const def = STREAMS.find((d) => d.key === streamKey);
   if (!def) return [];
-  const birth = chart.birthUtc;
-  const band = AGE_BANDS.wealth;
-  return findActivationWindows(
-    chart, dashaTree, ayanamsha, av,
-    {
-      houses: [...def.houses, 2, 11],
-      karakas: def.karakas,
-      maxWindows: 4,
-      agePriorAt: agePriorFor(birth, band),
-      relativeTo: now,
-    },
-    dateAtAge(birth, band.start), dateAtAge(birth, band.end)
-  ).map((w) =>
-    toTimingWindow(w, `${PLANET_NAMES[w.dasha.maha]}–${PLANET_NAMES[w.dasha.antar]} period`, birth)
+  const ctx = timingContextFor({ chart, dashaTree, ayanamsha, av, now });
+  if (!ctx) return [];
+  // The "peak earning years" event, re-aimed at this stream: its houses plus
+  // the 2nd and 11th, its karakas, judged with the same promise, dasha and
+  // double-transit limbs as every other window.
+  const base = LIFE_EVENT_BY_KEY.wealthPeak;
+  const houses = [...new Set([...def.houses, 2, 11])];
+  const rule = { ...base.rule, primaryHouses: houses.map((house) => ({ house })), karakas: def.karakas };
+  const streamDef = { ...base, rule };
+  return scanEvent(ctx, streamDef, null, { maxWindows: 4 }).windows.map((w) =>
+    eventToTimingWindow(w, ctx.birthUtc)
   );
 }

@@ -1,15 +1,14 @@
-import { AGE_BANDS, agePriorFor, dateAtAge } from "@/utils/astrology/ageBands";
 import type { AshtakavargaResult } from "@/utils/astrology/ashtakavarga";
 import { PLANET_NAMES, SIGN_LORDS, SIGNS } from "@/utils/astrology/constants";
 import type { JaiminiInfo } from "@/utils/astrology/jaimini";
-import { findActivationWindows } from "@/utils/astrology/scan";
 import type { ShadbalaSet } from "@/utils/astrology/shadbala";
 import type { PlanetStrength } from "@/utils/astrology/strength";
 import { houseInVarga, vargaPositionOf, type VargaSet } from "@/utils/astrology/varga";
 import type { AyanamshaId, ChartData, DashaPeriod, PlanetId, YogaFinding } from "@/utils/astrology/types";
 import type { Evidence, RankedItem, SectionExtras, SectionReport, TimingWindow } from "./report";
-import { plain, toTimingWindow, verdictOf } from "./report";
+import { plain, verdictOf } from "./report";
 import { ordinal } from "./synthesis";
+import { eventToTimingWindow, mergeWindows, scanEvent, timingContextFor } from "./eventWindows";
 
 /**
  * Career & profession.
@@ -296,44 +295,20 @@ export function careerTimingWindows(
   jaimini: JaiminiInfo | null,
   now: Date
 ): TimingWindow[] {
-  if (!dashaTree || !chart.birthUtc) return [];
-  const birth = chart.birthUtc;
-  const amk = jaimini ? [jaimini.karakas.AmK] : [];
-
-  const scan = (
-    band: (typeof AGE_BANDS)["careerEntry"],
-    houses: number[],
-    karakas: PlanetId[],
-    maxWindows: number,
-    group: string
-  ): TimingWindow[] =>
-    findActivationWindows(
-      chart, dashaTree, ayanamsha, av,
-      {
-        houses,
-        karakas,
-        maxWindows,
-        agePriorAt: agePriorFor(birth, band),
-        relativeTo: now,
-      },
-      dateAtAge(birth, band.start), dateAtAge(birth, band.end)
-    ).map((w) =>
-      toTimingWindow(w, `${PLANET_NAMES[w.dasha.maha]}–${PLANET_NAMES[w.dasha.antar]} period`, birth, group)
-    );
-
-  const entry = scan(
-    AGE_BANDS.careerEntry,
-    [10, 6, 2],
-    [...amk, "Sa", "Su", "Me"],
-    3,
-    CAREER_ENTRY_GROUP
+  const ctx = timingContextFor({ chart, dashaTree, ayanamsha, av, now });
+  if (!ctx) return [];
+  const entry = scanEvent(ctx, "firstJob", jaimini, { maxWindows: 3 }).windows.map((w) =>
+    eventToTimingWindow(w, ctx.birthUtc, CAREER_ENTRY_GROUP)
   );
-  const change = scan(
-    AGE_BANDS.careerChange,
-    [10, 7, 11, 3],
-    [...amk, "Sa", "Su", "Me", "Ra"],
-    4,
-    CAREER_CHANGE_GROUP
-  );
+  // Change and elevation are two catalogue events read from different houses
+  // (the 10th/7th/11th/3rd for a move, the 10th/11th for a rise); the card
+  // shows the best of both under one heading, each labelled with what it is.
+  const change = mergeWindows(
+    [
+      scanEvent(ctx, "jobChange", jaimini, { maxWindows: 4 }).windows.map((w) => ({ w, suffix: " (change)" })),
+      scanEvent(ctx, "promotion", jaimini, { maxWindows: 4 }).windows.map((w) => ({ w, suffix: " (rise)" })),
+    ],
+    4
+  ).map(({ w, suffix }) => eventToTimingWindow(w, ctx.birthUtc, CAREER_CHANGE_GROUP, suffix));
   return [...entry, ...change];
 }

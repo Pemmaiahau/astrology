@@ -13,6 +13,7 @@ import SectionCard, { Section } from "./SectionCard";
 import { wealthPart } from "@/data/interpretations/reading/wealth";
 import { useReadingContext } from "./useReadingContext";
 import TimingWindows from "./TimingWindows";
+import { useVerdictStability } from "./StabilityBadge";
 
 /** Sources of income: ranked streams, percentage split, per-stream timing. */
 export default function WealthCard() {
@@ -35,6 +36,7 @@ export default function WealthCard() {
   // The verdict comes from the chart reading's weighing (judge.ts), so the
   // card and 3 of the reading always agree.
   const rc = useReadingContext();
+  const stability = useVerdictStability();
   const judged = useMemo(() => (rc ? wealthPart(rc, false) : null), [rc]);
 
   const age = chart?.birthUtc ? ageAt(chart.birthUtc, now) : null;
@@ -48,6 +50,7 @@ export default function WealthCard() {
       title={report.title}
       headline={judged?.summary[0] ?? report.headline}
       verdict={judged?.verdict?.word}
+      uncertain={stability?.flags.wealth}
       confidence={judged?.verdict?.confidence ?? report.confidence}
     >
       <Section title="Balance of earning channels">

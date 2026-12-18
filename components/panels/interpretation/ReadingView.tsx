@@ -7,6 +7,7 @@ import { PART_BUILDERS, type ReadingContext, type ReadingPart, type ReadingSubse
 import { FullReasoning } from "./BriefView";
 import ConfidenceBadge from "./ConfidenceBadge";
 import { VerdictChip } from "./SectionCard";
+import StabilityBadge, { useVerdictStability } from "./StabilityBadge";
 import { useReadingContext } from "./useReadingContext";
 
 const PART_TITLES: Record<string, string> = {
@@ -89,6 +90,7 @@ function LazyPart({ rc, index, defaultOpen }: { rc: ReadingContext; index: numbe
   const [open, setOpen] = useState(defaultOpen);
   const builder = PART_BUILDERS[index];
   const part = useMemo(() => (open ? builder.build(rc, true) : null), [open, builder, rc]);
+  const stability = useVerdictStability();
   return (
     <section className="rounded-xl border border-line bg-surface">
       <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2 p-4 text-left">
@@ -99,6 +101,7 @@ function LazyPart({ rc, index, defaultOpen }: { rc: ReadingContext; index: numbe
         {part?.verdict && (
           <>
             <VerdictChip verdict={part.verdict.word} />
+            <StabilityBadge flag={stability?.flags[builder.key]} />
             <ConfidenceBadge value={part.verdict.confidence} />
           </>
         )}

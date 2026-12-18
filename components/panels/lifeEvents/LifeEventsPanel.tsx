@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useChart } from "@/components/context/ChartContext";
+import { useReadingContext } from "@/components/panels/interpretation/useReadingContext";
 import {
   buildLifeEventTimeline,
   type LifeEventOccurrence,
@@ -63,8 +64,11 @@ const PHASE_DOT: Record<LifeEventOccurrence["window"]["phase"], string> = {
 };
 
 export default function LifeEventsPanel() {
-  const { chart, dashaTree, ayanamsha, ashtakavarga, shadbala, bhavaBala, strengths, jaimini, now } =
+  const { chart, dashaTree, ayanamsha, ashtakavarga, shadbala, bhavaBala, strengths, jaimini, vargas, now } =
     useChart();
+  // The adversity gates judge from the same reading context the
+  // Interpretation tab prints, so the two tabs cannot disagree.
+  const reading = useReadingContext();
 
   const timeline = useMemo(() => {
     if (!chart) return null;
@@ -77,9 +81,11 @@ export default function LifeEventsPanel() {
       bhavaBala,
       strengths,
       jaimini,
+      vargas,
+      reading,
       now,
     });
-  }, [chart, dashaTree, ayanamsha, ashtakavarga, shadbala, bhavaBala, strengths, jaimini, now]);
+  }, [chart, dashaTree, ayanamsha, ashtakavarga, shadbala, bhavaBala, strengths, jaimini, vargas, reading, now]);
 
   const [view, setView] = useState<View>("dasha");
   const [phase, setPhase] = useState<Phase>("all");

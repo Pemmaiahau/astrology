@@ -13,6 +13,7 @@ import { marriagePart } from "@/data/interpretations/reading/marriage";
 import { useReadingContext } from "./useReadingContext";
 import TimingWindows from "./TimingWindows";
 import WhyList from "./WhyList";
+import { useVerdictStability } from "./StabilityBadge";
 
 /** Marriage: houses/karakas, Mangal Dosha, spouse indications, probable windows. */
 export default function MarriageCard() {
@@ -36,6 +37,7 @@ export default function MarriageCard() {
   // The verdict comes from the chart reading's weighing (judge.ts), so the
   // card and 4 of the reading always agree.
   const rc = useReadingContext();
+  const stability = useVerdictStability();
   const judged = useMemo(() => (rc ? marriagePart(rc, false) : null), [rc]);
 
   const age = chart?.birthUtc ? ageAt(chart.birthUtc, now) : null;
@@ -49,6 +51,7 @@ export default function MarriageCard() {
       title={report.title}
       headline={judged?.summary[0] ?? report.headline}
       verdict={judged?.verdict?.word}
+      uncertain={stability?.flags.marriage}
       confidence={judged?.verdict?.confidence ?? report.confidence}
     >
       <BriefView brief={brief} />

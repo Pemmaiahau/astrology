@@ -115,6 +115,10 @@ export function foreignPart(rc: ReadingContext, withTiming: boolean): ReadingPar
 
   const timing = withTiming
     ? topicTiming(rc, {
+        events: [
+          { key: "foreignSettlement", label: "settling abroad" },
+          { key: "studyAbroad", label: "study abroad" },
+        ],
         anchor: 12,
         houses: [9, 3, 7],
         karakas: [{ id: "Ra", label: "the karaka of the foreign" }],

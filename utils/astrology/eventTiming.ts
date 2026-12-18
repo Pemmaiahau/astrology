@@ -20,7 +20,8 @@ import { planetSignification, type Signification } from "./rectification/dashaFi
 import type { EventRule } from "./rectification/eventRules";
 import type { BhavaBala, ShadbalaSet } from "./shadbala";
 import type { PlanetStrength } from "./strength";
-import type { AyanamshaId, ChartData, DashaPeriod, Gender, PlanetId } from "./types";
+import type { AyanamshaId, ChartData, DashaPeriod, Dignity, Gender, PlanetId } from "./types";
+import { VARGA_NAMES, type VargaSet } from "./varga";
 
 /**
  * Life-event timing engine — the inverse of the rectification pipeline.
@@ -64,6 +65,36 @@ const YEAR_MS = 365.2425 * 86400000;
 /** Shortest stretch that may be named a window's peak. */
 const MIN_PEAK_MS = 21 * 86400000;
 
+/**
+ * Promise weight of a planet's dignity in an event's varga, before scaling.
+ * Exaltation/own sign confirm what the D1 promises (BPHS 6: a planet strong in
+ * the relevant varga gives its results in full); debilitation and enemy signs
+ * spoil it. Neutral and friendly signs add nothing either way.
+ */
+const VARGA_DIGNITY_WEIGHT: Record<Dignity, number> = {
+  exalted: 3,
+  moolatrikona: 3,
+  own: 3,
+  greatFriend: 1,
+  friend: 0,
+  neutral: 0,
+  enemy: -1,
+  greatEnemy: -2,
+  debilitated: -3,
+};
+
+const VARGA_DIGNITY_WORD: Record<Dignity, string> = {
+  exalted: "exalted",
+  moolatrikona: "in its moolatrikona",
+  own: "in its own sign",
+  greatFriend: "in a great friend's sign",
+  friend: "in a friend's sign",
+  neutral: "in a neutral sign",
+  enemy: "in an enemy's sign",
+  greatEnemy: "in a great enemy's sign",
+  debilitated: "debilitated",
+};
+
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
 /** "a", "a and b", "a, b and c" — used wherever a reason lists its parts. */
@@ -96,6 +127,8 @@ export interface TimingContext {
   now: Date;
   /** Yogini and Chara dasha, for the independent-system cross-check. */
   confirm: ConfirmContext | null;
+  /** Divisional charts, for the varga limb of the natal promise (null = not available). */
+  vargas: VargaSet | null;
   /** One ingress scan per slow body over the whole span, shared by all events. */
   occupancy: Record<string, OccupancyInterval[]>;
   /** Instants at which the double-transit state can change. */
@@ -121,6 +154,7 @@ export function buildTimingContext(opts: {
   strengths: Partial<Record<PlanetId, PlanetStrength>>;
   now: Date;
   spanYears?: number;
+  vargas?: VargaSet | null;
 }): TimingContext | null {
   const { chart, tree, ayanamsha, now } = opts;
   if (!tree || !chart.birthUtc) return null;
@@ -158,6 +192,7 @@ export function buildTimingContext(opts: {
     to,
     now,
     confirm: buildConfirmContext(chart),
+    vargas: opts.vargas ?? null,
     occupancy,
     boundaries,
   };
@@ -201,6 +236,14 @@ export interface EventTimingSpec {
    * noise, and printing it would bury the windows that mean something.
    */
   minScore?: number;
+  /**
+   * Whether the natal promise gates the window tier (default true). Set false
+   * for adverse events: their "promise" measures how strong the 6th/8th/12th
+   * are, which classically protects rather than afflicts, so it cannot serve
+   * as evidence that the adversity is promised. Those events are gated by the
+   * caller on the chart's actual affliction instead (see lifeEvents.ts).
+   */
+  promiseGate?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -365,6 +408,45 @@ export function natalPromise(ctx: TimingContext, spec: EventTimingSpec): NatalPr
     }
   }
 
+  // --- Divisional charts ---------------------------------------------------
+  // The classical test of whether a D1 promise holds: the event's varga
+  // (D9 for marriage, D10 for career, D7 for children, D4 for property…).
+  // Judged by sign dignity only — the lord of each primary house and each
+  // karaka in the varga — because a varga's own Lagna and houses move every
+  // few minutes of birth time while a planet's varga sign barely moves. D60 is
+  // left out for the same reason. Skipped for adverse events, whose promise
+  // is not used as evidence (see `promiseGate`).
+  if (ctx.vargas && spec.promiseGate !== false) {
+    const vargaIds = spec.rule.vargas.filter((v) => v !== "D60" && v !== "D1");
+    const scale = vargaIds.length ? 1 / vargaIds.length : 0;
+    for (const v of vargaIds) {
+      const vc = ctx.vargas.charts[v];
+      if (!vc) continue;
+      const judged = new Set<PlanetId>();
+      const judge = (id: PlanetId, role: string, full: number) => {
+        if (judged.has(id)) return;
+        judged.add(id);
+        const pos = vc.positions.find((p) => p.id === id);
+        if (!pos) return;
+        const w = VARGA_DIGNITY_WEIGHT[pos.dignity];
+        if (w === 0) return;
+        add(
+          `In the ${VARGA_NAMES[v]} (${v}), ${PLANET_NAMES[id]}, ${role}, is ${VARGA_DIGNITY_WORD[pos.dignity]}`,
+          w * full * scale
+        );
+      };
+      for (const h of houses) {
+        judge(SIGN_LORDS[(lagna + h - 1) % 12], `lord of the ${ordinal(h)}`, 1);
+      }
+      for (const k of spec.karakas) judge(k, "the karaka for this event", 0.7);
+      if (v === "D9") {
+        for (const id of judged) {
+          if (ctx.vargas.vargottama.includes(id)) add(`${PLANET_NAMES[id]} is vargottama (same sign in D1 and D9), so what it promises holds`, 2 * scale);
+        }
+      }
+    }
+  }
+
   // --- Negating houses ----------------------------------------------------
   for (const h of spec.negatingHouses) {
     const sign = (lagna + h - 1) % 12;
@@ -456,8 +538,29 @@ export interface EventWindow {
   peak: EventPeak | null;
   /** Independent dasha systems agreeing with the window ("Yogini", "Chara"). */
   confirmedBy: string[];
+  /**
+   * "window" only when all three classical limbs agree: the chart promises the
+   * event (natal promise >= WINDOW_MIN_PROMISE, unless the spec opts out of
+   * the promise gate), a dasha lord clearly signifies it, and the Guru-Shani
+   * double transit reaches its houses or their lords — from the Lagna or the
+   * Moon — for a real share of the period. Anything less is "background": a
+   * period that leans the right way but that the tradition would not call the
+   * time of the event.
+   */
+  tier: "window" | "background";
+  /** The three limbs behind `tier`, so a renderer can say which one is missing. */
+  limbs: { promised: boolean; signified: boolean; transited: boolean };
   reasons: TimingReason[];
 }
+
+/** Natal promise below this cannot produce a "window"-tier period. */
+export const WINDOW_MIN_PROMISE = 45;
+/** A dasha lord must signify the event at least this much (0-1). */
+export const WINDOW_MIN_SIGNIFICATION = 0.25;
+/** Share of the period the double transit must cover. */
+export const WINDOW_MIN_DOUBLE = 0.25;
+/** Highest confidence a background-tier period may carry. */
+export const BACKGROUND_MAX_CONFIDENCE = 45;
 
 /**
  * Ranked windows for one event over the context's life span.
@@ -477,7 +580,15 @@ export function findEventWindows(
   const lagna = chart.ascendant.sign;
 
   const bhavaSigns = spec.primaryHouses.map((h) => (lagna + h - 1) % 12);
-  const doubleTargets = [...bhavaSigns, ...(spec.extraSigns ?? [])];
+  // The double transit is read on the event's houses from the Lagna AND from
+  // the Moon (Chandra Lagna is the second frame every gochara judgement uses),
+  // and on the signs the houses' lords occupy — "the house or its lord".
+  const moonSign = chart.planets.find((p) => p.id === "Mo")?.sign;
+  const moonBhavaSigns = moonSign === undefined ? [] : spec.primaryHouses.map((h) => (moonSign + h - 1) % 12);
+  const lordSigns = spec.primaryHouses
+    .map((h) => chart.planets.find((p) => p.id === SIGN_LORDS[(lagna + h - 1) % 12])?.sign)
+    .filter((x): x is number => x !== undefined);
+  const doubleTargets = [...new Set([...bhavaSigns, ...moonBhavaSigns, ...lordSigns, ...(spec.extraSigns ?? [])])];
 
   // Signs a slow transit must reach to count as a contact: the event's bhavas,
   // the signs its lords stand in, and the signs its karakas stand in — the
@@ -623,7 +734,7 @@ export function findEventWindows(
       const doubleFraction = total > 0 ? covered / total : 0;
       if (doubleFraction > 0.02) {
         add(
-          `Jupiter and Saturn jointly influence the houses of this event for ${Math.round(doubleFraction * 100)}% of the period — the strongest single confirmation the tradition offers`,
+          `Jupiter and Saturn jointly influence the houses of this event or their lords (from your Lagna or Moon) for ${Math.round(doubleFraction * 100)}% of the period — the strongest single confirmation the tradition offers`,
           12 * doubleFraction
         );
       }
@@ -742,12 +853,25 @@ export function findEventWindows(
       const phase: EventWindow["phase"] =
         start.getTime() > nowMs ? "future" : end.getTime() <= nowMs ? "past" : "current";
 
+      const promised = spec.promiseGate === false || promise.score >= WINDOW_MIN_PROMISE;
+      const signified = Math.max(mahaSig.score, antarSig.score) >= WINDOW_MIN_SIGNIFICATION;
+      const transited = doubleFraction >= WINDOW_MIN_DOUBLE;
+      const tier: EventWindow["tier"] = promised && signified && transited ? "window" : "background";
+
       windows.push({
         start,
         end,
         score,
-        confidence: confidenceOf(score, { mahaSig, antarSig, doubleFraction, coverage, promise, conditional }),
+        // A background period is, by definition, missing a classical limb; its
+        // confidence is capped so it can never read as more certain than a
+        // coin toss beside a genuine window.
+        confidence: Math.min(
+          confidenceOf(score, { mahaSig, antarSig, doubleFraction, coverage, promise, conditional }),
+          tier === "window" ? 95 : BACKGROUND_MAX_CONFIDENCE
+        ),
         confirmedBy,
+        tier,
+        limbs: { promised, signified, transited },
         dasha: { maha: md.lord, antar: ad.lord },
         mahaClaims: mahaSig.claims,
         antarClaims: antarSig.claims,
@@ -769,7 +893,13 @@ export function findEventWindows(
   // returning 27 forever — and a pure score sort would crowd out everything
   // the reader can still act on. Half the slots are reserved for non-past
   // windows; whichever pool is short returns its slots to the other.
-  windows.sort((a, b) => b.score - a.score || a.start.getTime() - b.start.getTime());
+  // "window"-tier periods outrank every background one: a high-scoring
+  // period without the promise or the double transit must never displace a
+  // period where all three limbs agree.
+  const tierRank = (w: EventWindow) => (w.tier === "window" ? 0 : 1);
+  windows.sort(
+    (a, b) => tierRank(a) - tierRank(b) || b.score - a.score || a.start.getTime() - b.start.getTime()
+  );
 
   // At most two windows per Mahadasha. Consecutive Antardashas under one Maha
   // lord share that lord's signification and usually the same slow transit, so
@@ -779,8 +909,11 @@ export function findEventWindows(
   // timeline is telling (which Mahadasha carried this theme, and when inside
   // it) while dropping the repetition. Applied before the past/future quota so
   // both pools are already deduplicated.
+  // The running period is exempt: whether *now* carries the event is the
+  // question a reader asks first, and a display quota must never answer it.
   const perMaha = new Map<PlanetId, number>();
   const deduped = windows.filter((w) => {
+    if (w.phase === "current") return true;
     const seen = perMaha.get(w.dasha.maha) ?? 0;
     if (seen >= 2) return false;
     perMaha.set(w.dasha.maha, seen + 1);
@@ -788,7 +921,10 @@ export function findEventWindows(
   });
 
   const max = spec.maxWindows ?? 6;
-  const upcoming = deduped.filter((w) => w.phase !== "past");
+  const upcoming = [
+    ...deduped.filter((w) => w.phase === "current"),
+    ...deduped.filter((w) => w.phase === "future"),
+  ];
   const past = deduped.filter((w) => w.phase === "past");
   const upTake = Math.min(Math.ceil(max / 2), upcoming.length);
   const pastTake = Math.min(max - upTake, past.length);

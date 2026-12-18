@@ -14,6 +14,7 @@ import { careerPart } from "@/data/interpretations/reading/career";
 import { useReadingContext } from "./useReadingContext";
 import TimingWindows from "./TimingWindows";
 import WhyList from "./WhyList";
+import { useVerdictStability } from "./StabilityBadge";
 
 /** Career & profession: ranked options, job-vs-business, timing windows. */
 export default function CareerCard() {
@@ -38,6 +39,7 @@ export default function CareerCard() {
   // The verdict comes from the chart reading's weighing (judge.ts), so the
   // card and 2 of the reading always agree.
   const rc = useReadingContext();
+  const stability = useVerdictStability();
   const judged = useMemo(() => (rc ? careerPart(rc, false) : null), [rc]);
 
   const age = chart?.birthUtc ? ageAt(chart.birthUtc, now) : null;
@@ -51,6 +53,7 @@ export default function CareerCard() {
       title={report.title}
       headline={judged?.summary[0] ?? report.headline}
       verdict={judged?.verdict?.word}
+      uncertain={stability?.flags.career}
       confidence={judged?.verdict?.confidence ?? report.confidence}
     >
       <BriefView brief={brief} topTitle="Best-fitting career directions" />

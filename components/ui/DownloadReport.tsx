@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Download, FileText, Loader2 } from "lucide-react";
 import { useChart } from "@/components/context/ChartContext";
 import { logChartExport } from "@/utils/log/chartLog";
+import { verdictStability } from "@/data/interpretations/stability";
 
 /**
  * Two downloads with two readers in mind:
@@ -134,7 +135,9 @@ export default function DownloadReport() {
     // The Lucky card's default system, so the PDF matches the tab as first shown.
     const numerology = computeNumerology(chart.meta.localDateTime?.slice(0, 10), chart.meta.name, chart.meta.gender, "chaldean");
     const lucky = buildLuckyReport(chart, ctx.strengths, ctx.shadbala, numerology);
-    const markdown = buildReadingMarkdown({ rc, houses: ctx.houseReadings, cautions, lucky });
+    const stability =
+      ctx.committed?.kind === "auto" ? verdictStability(ctx.committed.data, ctx.ayanamsha, ctx.nodeMode, ctx.now) : null;
+    const markdown = buildReadingMarkdown({ rc, houses: ctx.houseReadings, cautions, lucky, stability });
     const file = await buildPdfReport({ markdown, chart, vargas: ctx.vargas, layout: ctx.chartLayout, charts: "rashi" });
     save(file, readingReportFilename(chart.meta.name, chart.meta.localDateTime));
   }

@@ -33,6 +33,10 @@ const FIELD: Record<PlanetId, string> = {
 function spec(rc: ReadingContext): TimingSpec {
   const lagna = rc.chart.ascendant.sign;
   return {
+    events: [
+      { key: "graduation", label: "graduation" },
+      { key: "higherStudies", label: "higher studies" },
+    ],
     anchor: 4,
     houses: [5, 9, 2],
     karakas: [{ id: "Me", label: "the karaka of intellect" }, { id: "Ju", label: "the karaka of knowledge" }],

@@ -1,6 +1,7 @@
 "use client";
 
 import { confidenceWord } from "./ConfidenceBadge";
+import { BACKGROUND_EXPLAINER, BACKGROUND_LABEL } from "@/data/interpretations/eventWindows";
 import type { TimingWindow } from "@/data/interpretations/report";
 
 const fmt = (d: Date) => d.toLocaleDateString("en-GB", { month: "short", year: "numeric" });
@@ -51,6 +52,14 @@ function WindowRow({ w, words = false }: { w: TimingWindow; words?: boolean }) {
         >
           {w.grade}
         </span>
+        {w.tier === "background" && (
+          <span
+            className="rounded-full px-2 py-0.5 text-[10px] font-semibold text-fg-subtle ring-1 ring-inset ring-neutral-ring"
+            title={BACKGROUND_EXPLAINER}
+          >
+            {BACKGROUND_LABEL.toLowerCase()}
+          </span>
+        )}
         <span className="text-[10px] text-fg-subtle">{words ? `${confidenceWord(w.confidence)} confidence` : `${w.confidence}% confidence`}</span>
         {w.confirmedBy?.map((c) => (
           <span key={c} className="rounded-full bg-good-soft px-1.5 py-0.5 text-[10px] font-semibold text-good">

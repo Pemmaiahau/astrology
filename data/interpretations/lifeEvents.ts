@@ -1,22 +1,23 @@
-import { ageAt, agePrior, ageYearsAt, dateAtAge } from "@/utils/astrology/ageBands";
+import { ageAt, ageYearsAt } from "@/utils/astrology/ageBands";
 import type { AshtakavargaResult } from "@/utils/astrology/ashtakavarga";
 import { PLANET_NAMES, SIGNS } from "@/utils/astrology/constants";
 import {
   buildTimingContext,
-  findEventWindows,
-  natalPromise,
   type EventTimingSpec,
   type EventWindow,
   type NatalPromise,
-  type TimingContext,
 } from "@/utils/astrology/eventTiming";
 import { SATURN_STANCE_TEXT } from "@/utils/astrology/gochara";
 import { ordinal } from "@/utils/astrology/format";
 import type { JaiminiInfo } from "@/utils/astrology/jaimini";
-import { resolveHouses } from "@/utils/astrology/rectification/eventRules";
 import type { BhavaBala, ShadbalaSet } from "@/utils/astrology/shadbala";
 import type { PlanetStrength } from "@/utils/astrology/strength";
 import type { AyanamshaId, ChartData, DashaPeriod, PlanetId } from "@/utils/astrology/types";
+import { computeVargaSet, type VargaSet } from "@/utils/astrology/varga";
+import { detectYogas } from "@/utils/astrology/yogas";
+import { adversityGates } from "./eventGates";
+import { eventToTimingWindow, scanEvent } from "./eventWindows";
+import { buildReadingContext, type ReadingContext } from "./reading/context";
 import {
   CATEGORY_ORDER,
   LIFE_EVENTS,
@@ -130,119 +131,8 @@ const EMPTY: LifeEventTimeline = {
 
 const fmtMonth = (d: Date) => d.toLocaleDateString("en-GB", { month: "short", year: "numeric" });
 
-/**
- * Turn a catalogue entry into the engine's spec.
- *
- * `resolveHouses` collapses the Bhavat Bhavam references to plain house
- * numbers here rather than in the engine, so the engine never has to know that
- * "the 12th from the 10th" and "the 9th" are the same thing — and the
- * reasoning panel can still print the unresolved form from the rule.
- */
-function specFor(
-  def: LifeEventDef,
-  ctx: TimingContext,
-  jaimini: JaiminiInfo | null
-): EventTimingSpec {
-  const rule = def.rule;
-  const karakas: PlanetId[] = [
-    ...rule.karakas,
-    ...(ctx.gender === "female" ? rule.karakasFemale ?? [] : []),
-  ];
-
-  // Jaimini padas as extra double-transit targets, where the tradition names
-  // one for the theme: the Upapada for union, the Arudha Lagna for standing.
-  const extraSigns: number[] = [];
-  if (jaimini) {
-    if (def.category === "relationships") extraSigns.push(jaimini.upapada);
-    if (def.category === "career" || def.key === "wealthPeak") extraSigns.push(jaimini.arudhaLagna);
-    if (def.category === "spiritual") extraSigns.push(jaimini.karakamsa);
-  }
-
-  return {
-    primaryHouses: resolveHouses(rule.primaryHouses),
-    supportingHouses: resolveHouses(rule.supportingHouses),
-    negatingHouses: resolveHouses(rule.negatingHouses),
-    karakas,
-    rule,
-    extraSigns,
-    saturnStance: rule.transit.sadeSati,
-    nodeContact: rule.transit.nodeContact,
-    agePriorAt: def.band
-      ? (t: number) => agePrior(def.band!, ageAt(ctx.birthUtc, new Date(t)))
-      : undefined,
-    maxWindows: def.maxWindows ?? 5,
-    minScore: def.minScore,
-  };
-}
-
-/** The scan range for one event: its age band, clipped to the context's span. */
-function rangeFor(def: LifeEventDef, ctx: TimingContext): { from: Date; to: Date } {
-  if (!def.band) return { from: ctx.from, to: ctx.to };
-  const from = dateAtAge(ctx.birthUtc, def.band.start);
-  const to = dateAtAge(ctx.birthUtc, def.band.end);
-  return {
-    from: from > ctx.from ? from : ctx.from,
-    to: to < ctx.to ? to : ctx.to,
-  };
-}
-
-function grade(score: number): TimingWindow["grade"] {
-  return score >= 68 ? "strong" : score >= 50 ? "moderate" : "weak";
-}
-
-/**
- * The engine's `EventWindow` dressed as the display `TimingWindow`.
- *
- * `report.toTimingWindow` is deliberately not reused: it is typed against
- * `scan.ts`'s `ActivationWindow`, whose `doubleTransit` is a boolean where
- * this engine carries a coverage fraction. Widening that type to accept both
- * would make the older callers' `doubleTransit` field mean two things
- * depending on who produced it, which is worse than the ten lines below.
- */
 function toWindow(def: LifeEventDef, w: EventWindow, birthUtc: Date): TimingWindow {
-  const subWindows: TimingWindow[] = [];
-  if (w.peak) {
-    subWindows.push({
-      label: w.peak.label,
-      start: w.peak.start,
-      end: w.peak.end,
-      grade: "strong",
-      confidence: Math.min(w.confidence + 5, 90),
-      reasons: [
-        "The tightest stretch inside this window — where the Pratyantardasha lord signifies the same houses as the period around it",
-      ],
-      ageRange: { from: ageYearsAt(birthUtc, w.peak.start), to: ageYearsAt(birthUtc, w.peak.end) },
-      phase: w.peak.end <= w.start ? "past" : w.phase,
-    });
-  }
-  for (const c of w.contacts.slice(0, 3)) {
-    subWindows.push({
-      label: `${PLANET_NAMES[c.id]} transits ${SIGNS[c.sign]} — over ${c.note || `the ${ordinal(c.houseFromLagna)} from your Lagna`}`,
-      start: c.start,
-      end: c.end,
-      grade: "moderate",
-      confidence: w.confidence,
-      reasons: [
-        "A slow graha standing on the houses, lords or karakas of this event is the classical trigger inside a period — the months where a window tends to actually deliver",
-      ],
-      ageRange: { from: ageYearsAt(birthUtc, c.start), to: ageYearsAt(birthUtc, c.end) },
-      phase: w.phase,
-    });
-  }
-
-  return {
-    label: `${PLANET_NAMES[w.dasha.maha]}–${PLANET_NAMES[w.dasha.antar]} period`,
-    start: w.start,
-    end: w.end,
-    grade: grade(w.score),
-    confidence: w.confidence,
-    reasons: w.reasons.slice(0, 3).map((r) => r.text),
-    ageRange: { from: ageYearsAt(birthUtc, w.start), to: ageYearsAt(birthUtc, w.end) },
-    phase: w.phase,
-    group: def.label,
-    subWindows: subWindows.sort((a, b) => a.start.getTime() - b.start.getTime()),
-    confirmedBy: w.confirmedBy,
-  };
+  return eventToTimingWindow(w, birthUtc, def.label);
 }
 
 function buildReasoning(
@@ -317,8 +207,16 @@ export function buildLifeEventTimeline(opts: {
   strengths: Partial<Record<PlanetId, PlanetStrength>>;
   jaimini: JaiminiInfo | null;
   now: Date;
+  /** Divisional charts for the natal-promise varga check; computed when omitted. */
+  vargas?: VargaSet | null;
+  /**
+   * The reading context the adversity gates judge from (the same one the
+   * Interpretation tab uses). Built from the other inputs when omitted.
+   */
+  reading?: ReadingContext | null;
 }): LifeEventTimeline {
   const { chart, dashaTree, ayanamsha, now } = opts;
+  const vargas = opts.vargas === undefined ? computeVargaSet(chart) : opts.vargas;
 
   const ctx = buildTimingContext({
     chart,
@@ -328,6 +226,7 @@ export function buildLifeEventTimeline(opts: {
     shadbala: opts.shadbala,
     bhavaBala: opts.bhavaBala,
     strengths: opts.strengths,
+    vargas,
     now,
   });
 
@@ -365,15 +264,63 @@ export function buildLifeEventTimeline(opts: {
   const entries: LifeEventOccurrence[] = [];
   const promises: EventPromiseSummary[] = [];
 
-  for (const def of LIFE_EVENTS) {
-    const spec = specFor(def, ctx, opts.jaimini);
-    const promise = natalPromise(ctx, spec);
-    const range = rangeFor(def, ctx);
+  const rc =
+    opts.reading ??
+    buildReadingContext({
+      chart,
+      ayanamsha,
+      now,
+      vargas,
+      jaimini: opts.jaimini,
+      shadbala: opts.shadbala,
+      bhavaBala: opts.bhavaBala,
+      av: opts.ashtakavarga,
+      strengths: opts.strengths,
+      yogas: detectYogas(chart),
+      extended: [],
+      special: null,
+      dashaTree,
+      confirm: null,
+    });
+  const gates = adversityGates(rc);
+  const gateNotes: string[] = [];
 
-    const windows =
-      range.to > range.from
-        ? findEventWindows({ ...ctx, from: range.from, to: range.to }, spec, promise)
-        : [];
+  // Divorce and remarriage are only searched after the first marriage window,
+  // so the scan order matters: marriage is found first.
+  let firstMarriage: Date | undefined;
+
+  for (const def of LIFE_EVENTS) {
+    const gate = gates[def.key];
+    let windows: EventWindow[] = [];
+    let spec: EventTimingSpec;
+    let promise: NatalPromise;
+    const needsMarriage = def.key === "divorce" || def.key === "remarriage";
+    if (gate && !gate.allowed) {
+      const scan = scanEvent(ctx, def, opts.jaimini, { maxWindows: 0 });
+      spec = scan.spec;
+      promise = scan.promise;
+      gateNotes.push(gate.why);
+    } else if (needsMarriage && !firstMarriage) {
+      const scan = scanEvent(ctx, def, opts.jaimini, { maxWindows: 0 });
+      spec = scan.spec;
+      promise = scan.promise;
+    } else {
+      const scan = scanEvent(
+        ctx,
+        def,
+        opts.jaimini,
+        gate?.maxWindows !== undefined ? { maxWindows: gate.maxWindows } : {},
+        needsMarriage ? firstMarriage : undefined
+      );
+      spec = scan.spec;
+      promise = scan.promise;
+      windows = scan.windows;
+      if (gate) gateNotes.push(gate.why);
+    }
+    if (def.key === "marriage" && windows.length) {
+      const pick = windows.find((w) => w.tier === "window") ?? windows[0];
+      firstMarriage = pick.start;
+    }
 
     for (const w of windows) {
       entries.push({
@@ -427,6 +374,14 @@ export function buildLifeEventTimeline(opts: {
   }
 
   const categories = CATEGORY_ORDER.filter((c) => entries.some((e) => e.category === c));
+
+  caveats.push(...gateNotes);
+  const background = entries.filter((e) => e.window.tier === "background").length;
+  if (background) {
+    caveats.push(
+      `${background} of the periods below are marked "background": the dasha leans toward the event, but the chart's promise and the Jupiter–Saturn transit do not both confirm it. Only periods where all three agree are called windows.`
+    );
+  }
 
   const silent = promises.filter((p) => p.silent);
   if (silent.length) {

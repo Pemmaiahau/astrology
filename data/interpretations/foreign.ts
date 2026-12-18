@@ -1,4 +1,3 @@
-import { AGE_BANDS, agePriorFor, dateAtAge } from "@/utils/astrology/ageBands";
 import { aspectedSigns, aspectsOnSign, planetsAspecting } from "@/utils/astrology/aspects";
 import type { AshtakavargaResult } from "@/utils/astrology/ashtakavarga";
 import {
@@ -8,14 +7,14 @@ import {
   SIGNS,
   signMobility,
 } from "@/utils/astrology/constants";
-import { findActivationWindows } from "@/utils/astrology/scan";
 import type { PlanetStrength } from "@/utils/astrology/strength";
 import { houseInVarga, type VargaSet } from "@/utils/astrology/varga";
 import type { AyanamshaId, ChartData, DashaPeriod, PlanetId } from "@/utils/astrology/types";
 import { ownedHouses } from "@/utils/astrology/yogas";
 import type { Evidence, RankedItem, SectionReport, TimingWindow } from "./report";
-import { toTimingWindow, verdictOf } from "./report";
+import { verdictOf } from "./report";
 import { ordinal } from "./synthesis";
+import { eventToTimingWindow, scanEvent, timingContextFor } from "./eventWindows";
 
 /**
  * Foreign travel & settlement.
@@ -599,20 +598,9 @@ export function foreignTimingWindows(
   av: AshtakavargaResult | null,
   now: Date
 ): TimingWindow[] {
-  if (!dashaTree || !chart.birthUtc) return [];
-  const birth = chart.birthUtc;
-  const band = AGE_BANDS.foreign;
-  return findActivationWindows(
-    chart, dashaTree, ayanamsha, av,
-    {
-      houses: [12, 9, 3, 7],
-      karakas: ["Ra", "Sa"],
-      maxWindows: 5,
-      agePriorAt: agePriorFor(birth, band),
-      relativeTo: now,
-    },
-    dateAtAge(birth, band.start), dateAtAge(birth, band.end)
-  ).map((w) =>
-    toTimingWindow(w, `${PLANET_NAMES[w.dasha.maha]}–${PLANET_NAMES[w.dasha.antar]} period`, birth)
+  const ctx = timingContextFor({ chart, dashaTree, ayanamsha, av, now });
+  if (!ctx) return [];
+  return scanEvent(ctx, "foreignSettlement", null, { maxWindows: 5 }).windows.map((w) =>
+    eventToTimingWindow(w, ctx.birthUtc)
   );
 }

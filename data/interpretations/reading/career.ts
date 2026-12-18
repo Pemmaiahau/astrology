@@ -13,7 +13,7 @@ import {
 } from "./judge";
 import { TENTH_LORD_IN } from "./lordEffects";
 import { article, SIGN_TONE } from "./tables";
-import { topicTiming } from "./timeline";
+import { topicTiming, type TimingSpec } from "./timeline";
 import { confidenceLine, retext, topicSections } from "./topic";
 
 const STATUS_YOGA = (key: string) =>
@@ -317,6 +317,12 @@ export function careerFactors(rc: ReadingContext): Factor[] {
   return f;
 }
 
+const CAREER_EVENTS: NonNullable<TimingSpec["events"]> = [
+  { key: "firstJob", label: "a first job" },
+  { key: "promotion", label: "a promotion" },
+  { key: "jobChange", label: "a job change" },
+];
+
 export function careerPart(rc: ReadingContext, withTiming: boolean): ReadingPart {
   const { chart } = rc;
   const lagna = chart.ascendant.sign;
@@ -350,6 +356,7 @@ export function careerPart(rc: ReadingContext, withTiming: boolean): ReadingPart
 
   const timing = withTiming && rc.jaimini
     ? topicTiming(rc, {
+        events: CAREER_EVENTS,
         anchor: 10,
         houses: [11, 9],
         karakas: [{ id: rc.jaimini.karakas.AmK, label: "the Amatyakaraka" }, { id: "Su", label: "the karaka of authority" }],
@@ -359,7 +366,7 @@ export function careerPart(rc: ReadingContext, withTiming: boolean): ReadingPart
         fromAge: 18,
       })
     : withTiming
-      ? topicTiming(rc, { anchor: 10, houses: [11, 9], karakas: [{ id: "Su", label: "the karaka of authority" }], active: "career activity: a role change, raise or wider responsibility", pressure: "career pressure: a heavier load or clashes with authority", fromAge: 18 })
+      ? topicTiming(rc, { events: CAREER_EVENTS, anchor: 10, houses: [11, 9], karakas: [{ id: "Su", label: "the karaka of authority" }], active: "career activity: a role change, raise or wider responsibility", pressure: "career pressure: a heavier load or clashes with authority", fromAge: 18 })
       : null;
 
   const subsections = topicSections({

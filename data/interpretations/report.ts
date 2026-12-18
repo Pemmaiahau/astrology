@@ -66,6 +66,12 @@ export interface TimingWindow {
   subWindows?: TimingWindow[];
   /** Independent dasha systems that agree with this window ("Yogini", "Chara"). */
   confirmedBy?: string[];
+  /**
+   * "window" when natal promise, dasha and the Guru–Shani double transit all
+   * agree; "background" when the period merely leans the right way. Absent on
+   * windows from producers that do not grade tiers (treated as "window").
+   */
+  tier?: "window" | "background";
 }
 
 /** One block of a section: heading + prose, optionally with items/windows. */

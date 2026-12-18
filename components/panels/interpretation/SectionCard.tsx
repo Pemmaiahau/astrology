@@ -3,6 +3,8 @@
 import { ChevronDown, ChevronRight, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import ConfidenceBadge, { type ConfidenceValue } from "./ConfidenceBadge";
+import type { StabilityFlag } from "@/data/interpretations/stability";
+import StabilityBadge from "./StabilityBadge";
 
 /**
  * Collapsible card shell for the Interpretation sections — the visual
@@ -46,6 +48,7 @@ export default function SectionCard({
   headline,
   verdict,
   confidence,
+  uncertain,
   defaultOpen = false,
   children,
 }: {
@@ -54,6 +57,8 @@ export default function SectionCard({
   headline?: string;
   verdict?: string;
   confidence?: ConfidenceValue;
+  /** Set when the verdict changes within ±10 minutes of birth time. */
+  uncertain?: StabilityFlag | null;
   defaultOpen?: boolean;
   children: ReactNode;
 }) {
@@ -83,6 +88,7 @@ export default function SectionCard({
           )}
         </span>
         {verdict && <VerdictChip verdict={verdict} />}
+        {verdict && <StabilityBadge flag={uncertain} />}
         {confidence !== undefined && <ConfidenceBadge value={confidence} />}
       </button>
       {open && (

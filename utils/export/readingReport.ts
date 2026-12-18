@@ -6,6 +6,7 @@ import { houseState } from "@/data/interpretations/reading/judge";
 import type { HouseInterpretation } from "@/data/interpretations/synthesis";
 import { NAKSHATRAS, PLANET_NAMES, SIGNS } from "@/utils/astrology/constants";
 import { activeDashaAt } from "@/utils/astrology/dasha";
+import type { VerdictStability } from "@/data/interpretations/stability";
 
 /**
  * The client report: the Interpretation tab written up the way a consulting
@@ -28,6 +29,8 @@ export interface ReadingReportInput {
   houses: HouseInterpretation[];
   cautions: CautionsReport | null;
   lucky: LuckyReport | null;
+  /** The ±10-minute verdict check; verdicts that change are marked uncertain. */
+  stability?: VerdictStability | null;
 }
 
 /** Calculation working: a sentence that still holds one of these after the clause rewrites is dropped. */
@@ -200,13 +203,15 @@ function subsection(lines: string[], s: ReadingSubsection, title?: string) {
 }
 
 /** A life-area part: the verdict first, then the evidence in plain words, then timing. */
-function lifePart(lines: string[], n: number, part: ReadingPart) {
+function lifePart(lines: string[], n: number, part: ReadingPart, stability?: VerdictStability | null) {
   lines.push(`## ${n}. ${PART_TITLES[part.key] ?? part.title}`, "");
   const verdict = part.subsections.find((s) => s.heading.startsWith("Verdict"));
   if (verdict) {
     const word = verdict.heading.replace(/^Verdict:\s*/, "");
     const text = cleanAll(verdict.lead).join(" ");
     lines.push(`**Overall: ${word}.** ${text}`, "");
+    const flag = stability?.flags[part.key];
+    if (flag) lines.push(`_${flag.text}_`, "");
     for (const c of cleanAll(verdict.bullets)) lines.push(`_${c}_`, "");
   } else {
     for (const p of cleanAll(part.summary)) lines.push(p, "");
@@ -333,7 +338,7 @@ const GLOSSARY: [string, string][] = [
 ];
 
 /** The client report as Markdown, for the reading PDF. */
-export function buildReadingMarkdown({ rc, houses, cautions, lucky }: ReadingReportInput): string {
+export function buildReadingMarkdown({ rc, houses, cautions, lucky, stability }: ReadingReportInput): string {
   const { chart } = rc;
   const name = chart.meta.name?.trim() || "Unnamed chart";
   const lines: string[] = [`# Vedic Astrology Report — ${name}`, ""];
@@ -359,6 +364,17 @@ export function buildReadingMarkdown({ rc, houses, cautions, lucky }: ReadingRep
     "Astrology describes tendencies and timing. It does not fix outcomes. Your own choices, effort and circumstances shape how each promise unfolds, and nothing here replaces medical, legal or financial advice.",
     ""
   );
+  if (stability) {
+    const n = Object.keys(stability.flags).length;
+    lines.push(
+      stability.lagna
+        ? `Your rising sign changes within ${stability.minutes} minutes of the recorded birth time (from ${stability.lagna.earlier} to ${stability.lagna.later}), so the whole reading depends on that time being accurate.${n ? ` The areas marked "uncertain" read differently at either end.` : ""}`
+        : n
+          ? `Every verdict was re-checked with the birth time ${stability.minutes} minutes earlier and later. ${n === 1 ? "One area reads" : `${n} areas read`} differently at either end and ${n === 1 ? "is" : "are"} marked "uncertain: depends on the exact birth time".`
+          : `Every verdict was re-checked with the birth time ${stability.minutes} minutes earlier and later, and none of them changes.`,
+      ""
+    );
+  }
 
   const parts = PART_BUILDERS.map((b) => b.build(rc, true));
   const byKey = (k: string) => parts.find((p) => p.key === k);
@@ -381,7 +397,7 @@ export function buildReadingMarkdown({ rc, houses, cautions, lucky }: ReadingRep
   if (personality) personalityPart(lines, n++, personality);
   for (const p of parts) {
     if (p.key === "personality" || p.key === "timing") continue;
-    lifePart(lines, n++, p);
+    lifePart(lines, n++, p, stability);
   }
   yogaSection(lines, n++, rc);
   const timing = byKey("timing");

@@ -5,7 +5,7 @@ import { briefOfCautions } from "../brief";
 import { marakaPlanets } from "../lordships";
 import { houseSubsection } from "./common";
 import { joinAnd, lordOf, name, names, ord, planet, PLANETS, SIGNS, type ReadingContext, type ReadingPart, type ReadingSubsection } from "./context";
-import { houseState, inSign, judge, planetState, VERDICT_WORD, whoEnd, type Factor } from "./judge";
+import { houseState, inSign, judge, planetState, VERDICT_WORD, whoEnd, type Factor, type VerdictLevel } from "./judge";
 import { LAGNA_LORD_HEALTH } from "./lordEffects";
 import { LAGNA_PHYSIQUE, PLANET_BODY } from "./tables";
 import { saturnCycles, topicTiming } from "./timeline";
@@ -61,6 +61,26 @@ function bodyBlock(rc: ReadingContext): ReadingSubsection {
   return { heading: "Body areas to watch", lead: [], bullets: lines };
 }
 
+/**
+ * Whether illness periods may be timed at all: the health reading is weak, or
+ * mixed with a weak Lagna lord. Shared with the Life Events gates
+ * (eventGates.ts) so the two tabs always agree.
+ */
+export function illnessGate(rc: ReadingContext, level: VerdictLevel): { allowed: boolean; why: string; maxWindows?: number } {
+  const l1 = lordOf(rc, 1);
+  const l1Weak = planetState(rc, l1).grade === "weak";
+  return level === "weak" || (level === "mixed" && l1Weak)
+    ? {
+        allowed: true,
+        maxWindows: 2,
+        why: `Health-sensitive periods are shown because the health reading is ${level}${level === "mixed" ? ` and the Lagna lord ${name(l1)} is weak` : ""}; at most two, the most clearly activated.`,
+      }
+    : {
+        allowed: false,
+        why: `No health-sensitive period is singled out: the health reading is ${level}${level === "mixed" ? " and the Lagna lord is not weak" : ""}, so the chart does not clearly carry an illness for a period to deliver. The Saturn cycles below are the general caution.`,
+      };
+}
+
 export function healthPart(rc: ReadingContext, withTiming: boolean): ReadingPart {
   const { chart } = rc;
   const lagna = chart.ascendant.sign;
@@ -77,8 +97,15 @@ export function healthPart(rc: ReadingContext, withTiming: boolean): ReadingPart
   const mk = marakaPlanets(chart);
   const timing = withTiming
     ? topicTiming(rc, {
+        // Illness windows only when the chart actually carries the
+        // affliction — the same gate the Life Events tab applies.
+        events: [{ key: "illness", label: "a health-sensitive period" }],
+        gate: illnessGate(rc, j.level),
         anchor: 6,
-        houses: [8, 1],
+        // The 1st is deliberately absent: the Lagna lord's periods support the
+        // body, so they must never be read as health-sensitive (the Life
+        // Events illness rule treats the 1st as protection, too).
+        houses: [8],
         karakas: [],
         active: "a health-attention phase: routine check-ups and timely treatment",
         pressure: "a health-sensitive phase: get symptoms checked early and protect sleep",

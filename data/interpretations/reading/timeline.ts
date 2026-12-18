@@ -7,6 +7,9 @@ import type { DashaPeriod, PlanetId } from "@/utils/astrology/types";
 import type { VargaId } from "@/utils/astrology/varga";
 import type { CharaPeriod } from "@/utils/astrology/charaDasha";
 import type { YoginiPeriod } from "@/utils/astrology/yogini";
+import type { EventWindow } from "@/utils/astrology/eventTiming";
+import { scanEvent, timingContextFor } from "../eventWindows";
+import type { LifeEventKey } from "../lifeEventRules";
 import { HOUSE_GOVERNS } from "../significations";
 import { houseOfSign, planetState, DUSTHANA } from "./judge";
 import { houseSign, joinAnd, lordOf, name, ord, owned, planet, vargaPos, type ReadingContext } from "./context";
@@ -48,6 +51,15 @@ export interface TimingSpec {
   nodeTargets?: PlanetId[];
   /** Earliest age worth narrating in "Past" (default 16). */
   fromAge?: number;
+  /**
+   * Life events whose windows the timing is read from. When given, Past / Now
+   * / Ahead come from the shared timing engine (natal promise, dasha, double
+   * transit — the same windows the cards and the Life Events tab show)
+   * instead of from dasha relevance alone.
+   */
+  events?: { key: LifeEventKey; label: string }[];
+  /** A natal gate on the events (the adversities): when closed, no windows are read. */
+  gate?: { allowed: boolean; why: string; maxWindows?: number };
 }
 
 const YEAR = 365.25 * 86400000;
@@ -145,12 +157,15 @@ export interface TopicTiming {
   now: string[];
   ahead: string[];
   transits: string[];
+  /** The engine windows behind an event-based timing, chronological. */
+  windows?: { w: EventWindow; label: string }[];
 }
 
 export function topicTiming(rc: ReadingContext, spec: TimingSpec): TopicTiming | null {
   const tree = rc.dashaTree;
   const birth = rc.chart.birthUtc;
   if (!tree || !birth) return null;
+  if (spec.events?.length) return eventTopicTiming(rc, spec, tree);
   const now = rc.now.getTime();
   const out: TopicTiming = { past: [], now: [], ahead: [], transits: [] };
   const rel = (id: PlanetId) => relevance(rc, spec, id);
@@ -238,6 +253,112 @@ export function topicTiming(rc: ReadingContext, spec: TimingSpec): TopicTiming |
   }
 
   // ---- Transits: double transit and the nodes ---------------------------------
+  try {
+    out.transits.push(...transitNotes(rc, spec));
+  } catch {
+    // A transit scan failure must not take the reading down.
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Event-based timing — the shared engine's windows, worded for the reading
+// ---------------------------------------------------------------------------
+
+function limbsMissing(w: EventWindow): string {
+  const miss: string[] = [];
+  if (!w.limbs.promised) miss.push("the birth chart's promise for it is low");
+  if (!w.limbs.signified) miss.push("neither dasha lord clearly signifies it");
+  if (!w.limbs.transited) miss.push("Jupiter and Saturn do not jointly reach its houses or their lords");
+  return joinAnd(miss);
+}
+
+function windowWhy(w: EventWindow): string {
+  const conf = w.confirmedBy.length ? `; ${joinAnd(w.confirmedBy)} dasha ${w.confirmedBy.length > 1 ? "agree" : "agrees"}` : "";
+  return `the chart promises it, the dasha lords signify it and Jupiter and Saturn together reach its houses for ${Math.round(w.doubleTransit * 100)}% of the period${conf}`;
+}
+
+const periodName = (w: EventWindow) => `${name(w.dasha.maha)}–${name(w.dasha.antar)}`;
+
+function eventTopicTiming(rc: ReadingContext, spec: TimingSpec, tree: DashaPeriod[]): TopicTiming | null {
+  const labels = joinAnd(spec.events!.map((e) => e.label));
+  if (spec.gate && !spec.gate.allowed) {
+    return { past: [], now: [spec.gate.why], ahead: [], transits: [], windows: [] };
+  }
+  const ctx = timingContextFor({
+    chart: rc.chart,
+    dashaTree: tree,
+    ayanamsha: rc.ayanamsha,
+    av: rc.av,
+    now: rc.now,
+    shadbala: rc.shadbala,
+    bhavaBala: rc.bhavaBala,
+    strengths: rc.strengths,
+    vargas: rc.vargas,
+  });
+  if (!ctx) return null;
+  const items = spec.events!
+    .flatMap((e) =>
+      scanEvent(ctx, e.key, rc.jaimini, spec.gate?.maxWindows ? { maxWindows: spec.gate.maxWindows } : {}).windows.map(
+        (w) => ({ w, label: e.label })
+      )
+    )
+    .sort((a, b) => a.w.start.getTime() - b.w.start.getTime());
+  const out: TopicTiming = { past: [], now: [], ahead: [], transits: [], windows: items };
+
+  // One line per period: a sub-period that is a window for two of the
+  // topic's events (a promotion and a job change) is named once with both.
+  type Group = { w: EventWindow; labels: string[] };
+  const group = (list: typeof items): Group[] => {
+    const by = new Map<number, Group>();
+    for (const x of list) {
+      const k = x.w.start.getTime();
+      const g = by.get(k);
+      if (!g) by.set(k, { w: x.w, labels: [x.label] });
+      else {
+        if (!g.labels.includes(x.label)) g.labels.push(x.label);
+        if (x.w.score > g.w.score) g.w = x.w;
+      }
+    }
+    return [...by.values()].sort((p, q) => p.w.start.getTime() - q.w.start.getTime());
+  };
+  // The strongest few, read back in date order.
+  const top = (gs: Group[], n: number) =>
+    [...gs].sort((p, q) => q.w.score - p.w.score).slice(0, n).sort((p, q) => p.w.start.getTime() - q.w.start.getTime());
+  const bgLine = (gs: Group[], when: string) =>
+    gs.length
+      ? `Background periods ${when} (leaning toward ${labels} without all three limbs agreeing): ${joinAnd(gs.slice(0, 4).map((g) => `${periodName(g.w)} (${span(g.w.start, g.w.end)})`))}.`
+      : null;
+
+  // ---- Past ----------------------------------------------------------------
+  const past = group(items.filter((x) => x.w.phase === "past"));
+  for (const g of top(past.filter((g) => g.w.tier === "window"), 4)) {
+    out.past.push(`${periodName(g.w)} (${span(g.w.start, g.w.end)}) was a window for ${joinAnd(g.labels)}: ${windowWhy(g.w)}.`);
+  }
+  const pastBg = bgLine(past.filter((g) => g.w.tier === "background"), "already passed");
+  if (pastBg) out.past.push(pastBg);
+
+  // ---- Now -----------------------------------------------------------------
+  const curs = group(items.filter((x) => x.w.phase === "current"));
+  const cur = curs.find((g) => g.w.tier === "window") ?? curs[0];
+  const running = activeDashaAt(tree, rc.now);
+  if (cur && cur.w.tier === "window") {
+    out.now.push(`${periodName(cur.w)} (to ${fmt(cur.w.end)}) is a window for ${joinAnd(cur.labels)} now: ${windowWhy(cur.w)}. ${capFirst(spec.active)}.`);
+  } else if (cur) {
+    out.now.push(`${periodName(cur.w)} (to ${fmt(cur.w.end)}) is a background period for ${joinAnd(cur.labels)}: the dasha leans toward it, but ${limbsMissing(cur.w)}. Read it as a supporting stretch, not as the time of the event.`);
+  } else if (running) {
+    out.now.push(`The running sub-period, ${name(running.maha.lord)}–${name(running.antar.lord)} (to ${fmt(running.antar.end)}), is not a window for ${labels}. A quieter phase for this area.`);
+  }
+
+  // ---- Ahead ---------------------------------------------------------------
+  const ahead = group(items.filter((x) => x.w.phase === "future"));
+  for (const g of ahead.filter((g) => g.w.tier === "window").slice(0, 4)) {
+    out.ahead.push(`${periodName(g.w)} (${range(g.w.start, g.w.end)}) is a window for ${joinAnd(g.labels)}: ${windowWhy(g.w)}. ${capFirst(spec.active)}.`);
+  }
+  const aheadBg = bgLine(ahead.filter((g) => g.w.tier === "background"), "ahead");
+  if (aheadBg) out.ahead.push(aheadBg);
+  if (!ahead.length) out.ahead.push(`No further period for ${labels} lies ahead within the usual age range.`);
+
   try {
     out.transits.push(...transitNotes(rc, spec));
   } catch {

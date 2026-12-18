@@ -1,4 +1,3 @@
-import { AGE_BANDS, ageYearsAt, agePriorFor, dateAtAge } from "@/utils/astrology/ageBands";
 import { aspectsOnSign } from "@/utils/astrology/aspects";
 import type { AshtakavargaResult } from "@/utils/astrology/ashtakavarga";
 import {
@@ -8,15 +7,15 @@ import {
   SIGNS,
 } from "@/utils/astrology/constants";
 import type { JaiminiInfo } from "@/utils/astrology/jaimini";
-import { findActivationWindows, occupancyIntervals } from "@/utils/astrology/scan";
 import type { PlanetStrength } from "@/utils/astrology/strength";
 import { vargaPositionOf, type VargaSet } from "@/utils/astrology/varga";
 import type {
   AyanamshaId, ChartData, DashaPeriod, Gender, PlanetId, YogaFinding,
 } from "@/utils/astrology/types";
 import type { Evidence, SectionReport, TimingWindow } from "./report";
-import { plain, toTimingWindow } from "./report";
+import { plain } from "./report";
 import { DIGNITY_INLINE, ordinal } from "./synthesis";
+import { eventToTimingWindow, scanEvent, timingContextFor } from "./eventWindows";
 
 /**
  * Marriage: timing windows, spouse indications, harmony and delay factors.
@@ -381,58 +380,13 @@ export function marriageTimingWindows(
   jaimini: JaiminiInfo | null,
   now: Date
 ): TimingWindow[] {
-  if (!dashaTree || !chart.birthUtc) return [];
-  const birth = chart.birthUtc;
-  const lagna = chart.ascendant.sign;
-  const gender = chart.meta.gender;
-  const band = AGE_BANDS.marriage;
-
-  const karakas: PlanetId[] = ["Ve"];
-  if (gender === "female" || !gender) karakas.push("Ju");
-  if (jaimini) karakas.push(jaimini.karakas.DK);
-
-  const extraSigns = jaimini ? [jaimini.upapada] : [];
-  const windows = findActivationWindows(
-    chart, dashaTree, ayanamsha, av,
-    {
-      houses: [7, 2, 11],
-      karakas,
-      extraSigns,
-      maxWindows: 4,
-      agePriorAt: agePriorFor(birth, band),
-      relativeTo: now,
-    },
-    dateAtAge(birth, band.start), dateAtAge(birth, band.end)
+  // One engine: the same scan the Life Events tab runs, so the card and the
+  // timeline can never name different marriage years. Month-level triggers
+  // come from the engine's slow-graha contacts (Jupiter and Saturn on the 7th,
+  // its lord, Venus, the Darakaraka and the Upapada).
+  const ctx = timingContextFor({ chart, dashaTree, ayanamsha, av, now });
+  if (!ctx) return [];
+  return scanEvent(ctx, "marriage", jaimini, { maxWindows: 4 }).windows.map((w) =>
+    eventToTimingWindow(w, ctx.birthUtc)
   );
-
-  // Month-level sub-windows: Jupiter transiting the 7th (from Lagna and from
-  // the Moon) or the Upapada — the classical gochara trigger for marriage.
-  const moon = chart.planets.find((p) => p.id === "Mo");
-  const targetSigns = new Set<number>([(lagna + 6) % 12]);
-  if (moon) targetSigns.add((moon.sign + 6) % 12);
-  if (moon) targetSigns.add(moon.sign);
-  if (jaimini) targetSigns.add(jaimini.upapada);
-
-  return windows.map((w) => {
-    const ju = occupancyIntervals("Ju", ayanamsha, w.start, w.end, 3, chart.meta.nodeMode ?? "mean");
-    const subWindows: TimingWindow[] = ju
-      .filter((iv) => targetSigns.has(iv.sign))
-      .map((iv) => ({
-        label: `Jupiter transits ${SIGNS[iv.sign]}${moon && iv.sign === moon.sign ? " (your Moon sign)" : jaimini && iv.sign === jaimini.upapada ? " (your Upapada)" : " (a 7th-house sign)"}`,
-        start: iv.start,
-        end: iv.end,
-        grade: "moderate" as const,
-        confidence: Math.min(w.confidence + 5, 90),
-        reasons: [
-          "Jupiter passing over one of your marriage points is the classical trigger inside a window — the months where a period tends to actually deliver something",
-        ],
-        ageRange: { from: ageYearsAt(birth, iv.start), to: ageYearsAt(birth, iv.end) },
-        phase:
-          iv.end <= now ? ("past" as const) : iv.start > now ? ("future" as const) : ("current" as const),
-      }));
-    return {
-      ...toTimingWindow(w, `${PLANET_NAMES[w.dasha.maha]}–${PLANET_NAMES[w.dasha.antar]} period`, birth),
-      subWindows,
-    };
-  });
 }

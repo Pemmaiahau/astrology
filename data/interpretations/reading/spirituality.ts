@@ -92,6 +92,7 @@ export function spiritualityPart(rc: ReadingContext, withTiming: boolean): Readi
   }[j.level];
   const timing = withTiming
     ? topicTiming(rc, {
+        events: [{ key: "spiritualTurn", label: "a spiritual turn" }],
         anchor: 9,
         houses: [12, 5],
         karakas: [{ id: "Ju", label: "the karaka of dharma" }, { id: "Ke", label: "the karaka of moksha" }],

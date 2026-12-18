@@ -11,7 +11,7 @@ import {
 } from "./judge";
 import { SEVENTH_LORD_IN } from "./lordEffects";
 import { LAGNA_PHYSIQUE, PLANET_BODY } from "./tables";
-import { relevance, topicTiming, type TimingSpec } from "./timeline";
+import { topicTiming, type TimingSpec } from "./timeline";
 import { confidenceLine, topicSections } from "./topic";
 
 const MALEFIC: PlanetId[] = ["Sa", "Ma", "Su", "Ra", "Ke"];
@@ -38,12 +38,13 @@ const SPOUSE_SIGN: string[] = [
   "principled and outgoing", "practical, hardworking and possibly career-oriented", "independent and unconventional", "gentle and intuitive",
 ];
 
-function spec(rc: ReadingContext): TimingSpec {
+function spec(rc: ReadingContext): TimingSpec & { events: NonNullable<TimingSpec["events"]> } {
   const female = rc.chart.meta.gender === "female";
   const karakas: TimingSpec["karakas"] = [{ id: "Ve", label: "the marriage karaka" }];
   if (female) karakas.push({ id: "Ju", label: "the husband karaka" });
   if (rc.jaimini) karakas.push({ id: rc.jaimini.karakas.DK, label: "the Darakaraka" });
   return {
+    events: [{ key: "marriage", label: "marriage" }],
     anchor: 7,
     houses: [2, 11],
     karakas,
@@ -189,32 +190,25 @@ export function marriagePart(rc: ReadingContext, withTiming: boolean): ReadingPa
           : "Marriage asks for patience and realistic expectations; delays, distance or strain are likely, and timing and partner choice matter a great deal.";
 
   let timing = withTiming ? topicTiming(rc, spec(rc)) : null;
-  // The most likely marriage window, from the ages when marriage is usual.
-  if (timing && rc.dashaTree && chart.birthUtc) {
-    const sp = spec(rc);
-    const b = chart.birthUtc.getTime();
-    const now = rc.now.getTime();
-    if (now - b > 24 * YEAR) {
-      const cands = rc.dashaTree.flatMap((md) => (md.children ?? []).map((ad) => ({ md, ad })))
-        .filter(({ ad }) => ad.start.getTime() >= b + 21 * YEAR && ad.end.getTime() <= Math.min(now, b + 36 * YEAR))
-        .map(({ md, ad }) => ({ md, ad, s: relevance(rc, sp, md.lord).score + relevance(rc, sp, ad.lord).score }))
-        .filter((x) => x.s >= 4)
-        .sort((x, y) => y.s - x.s);
-      if (cands.length) {
-        const top = cands[0];
-        const sameMd = cands.filter((c) => c.md === top.md).slice(0, 3).sort((x, y) => x.ad.start.getTime() - y.ad.start.getTime());
-        const yr = (d: Date) => d.getUTCFullYear();
-        const r = relevance(rc, sp, top.md.lord);
-        const chara = rc.confirm?.chara.find((c) => c.start.getTime() <= top.ad.end.getTime() && c.end.getTime() >= top.ad.start.getTime() && (c.sign === rc.jaimini?.upapada || c.sign === (lagna + 6) % 12));
-        timing = {
-          ...timing,
-          past: [
-            `Most likely marriage window: ${yr(sameMd[0].ad.start)}–${yr(sameMd[sameMd.length - 1].ad.end)}. This was the ${name(top.md.lord)} Mahadasha (${name(top.md.lord)} is ${joinAnd(r.tags.slice(0, 2))}); the sub-periods ${joinAnd(sameMd.map((c) => `${name(c.md.lord)}–${name(c.ad.lord)} (${yr(c.ad.start)}–${yr(c.ad.end)}, ${relevance(rc, sp, c.ad.lord).tags[0] ?? "supporting"})`))} fall here${chara ? `, inside Chara ${SIGNS[chara.sign]} (${chara.sign === rc.jaimini?.upapada ? "the Upapada sign" : "the 7th"}, ${yr(chara.start)}–${yr(chara.end)})` : ""}.`,
-            ...timing.past.filter((p) => !p.startsWith("The ")),
-          ],
-          now: timing.now.map((n) => `If unmarried: ${n} If married: the same period brings shared assets, a home or a joint venture as easily as strain.`),
-        };
-      }
+  // The most likely marriage window: the strongest past period where the
+  // shared engine's three limbs (promise, dasha, double transit) all agree —
+  // the same window the Marriage card and the Life Events tab name.
+  if (timing?.windows && chart.birthUtc && rc.now.getTime() - chart.birthUtc.getTime() > 24 * YEAR) {
+    const best = timing.windows
+      .filter((x) => x.w.phase === "past" && x.w.tier === "window")
+      .sort((x, y) => y.w.score - x.w.score)[0];
+    if (best) {
+      const yr = (d: Date) => d.getUTCFullYear();
+      const w = best.w;
+      const head = `${name(w.dasha.maha)}–${name(w.dasha.antar)}`;
+      timing = {
+        ...timing,
+        past: [
+          `Most likely marriage window: ${yr(w.start)}–${yr(w.end)}, the ${head} period. The chart promises marriage, ${name(w.dasha.antar)} and ${name(w.dasha.maha)} signify it, and Jupiter and Saturn together reached the marriage houses for ${Math.round(w.doubleTransit * 100)}% of it${w.confirmedBy.length ? `; ${joinAnd(w.confirmedBy)} dasha ${w.confirmedBy.length > 1 ? "agree" : "agrees"}` : ""}.`,
+          ...timing.past.filter((p) => !p.startsWith(`${head} (`)),
+        ],
+        now: timing.now.map((n) => `If unmarried: ${n} If married: the same period brings shared assets, a home or a joint venture as easily as strain.`),
+      };
     }
   }
 

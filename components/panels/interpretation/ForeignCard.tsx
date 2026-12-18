@@ -13,6 +13,7 @@ import SectionCard, { Section } from "./SectionCard";
 import { foreignPart } from "@/data/interpretations/reading/foreign";
 import { useReadingContext } from "./useReadingContext";
 import TimingWindows from "./TimingWindows";
+import { useVerdictStability } from "./StabilityBadge";
 
 /** Foreign travel & settlement: scenario scores, purpose, direction, timing. */
 export default function ForeignCard() {
@@ -35,6 +36,7 @@ export default function ForeignCard() {
   // The verdict comes from the chart reading's weighing (judge.ts), so the
   // card and 5 of the reading always agree.
   const rc = useReadingContext();
+  const stability = useVerdictStability();
   const judged = useMemo(() => (rc ? foreignPart(rc, false) : null), [rc]);
 
   const age = chart?.birthUtc ? ageAt(chart.birthUtc, now) : null;
@@ -48,6 +50,7 @@ export default function ForeignCard() {
       title={report.title}
       headline={judged?.summary[0] ?? report.headline}
       verdict={judged?.verdict?.word}
+      uncertain={stability?.flags.foreign}
       confidence={judged?.verdict?.confidence ?? report.confidence}
     >
       <BriefView absolute brief={brief} topTitle="Most likely form of foreign connection" />

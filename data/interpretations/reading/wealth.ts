@@ -239,6 +239,7 @@ export function wealthPart(rc: ReadingContext, withTiming: boolean): ReadingPart
 
   const timing = withTiming
     ? topicTiming(rc, {
+        events: [{ key: "wealthPeak", label: "peak earning" }],
         anchor: 11,
         houses: [2, 9],
         karakas: [{ id: "Ju", label: "the wealth karaka" }],

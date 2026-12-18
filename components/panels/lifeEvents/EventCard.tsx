@@ -1,5 +1,6 @@
 "use client";
 
+import { BACKGROUND_EXPLAINER, BACKGROUND_LABEL } from "@/data/interpretations/eventWindows";
 import { useState } from "react";
 import { ChevronDown, ChevronRight, type LucideIcon } from "lucide-react";
 import type { LifeEventOccurrence } from "@/data/interpretations/lifeEvents";
@@ -90,6 +91,14 @@ export default function EventCard({
           >
             {w.grade}
           </span>
+          {w.tier === "background" && (
+            <span
+              className="rounded-full px-2 py-0.5 text-[10px] font-semibold text-fg-subtle ring-1 ring-inset ring-neutral-ring"
+              title={BACKGROUND_EXPLAINER}
+            >
+              {BACKGROUND_LABEL.toLowerCase()}
+            </span>
+          )}
           <span
             className="text-[10px] text-fg-subtle"
             title="How consistently the chart's limbs point the same way for this window"

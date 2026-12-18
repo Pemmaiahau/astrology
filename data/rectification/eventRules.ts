@@ -144,7 +144,11 @@ export const EVENT_RULES: Record<EventType, EventRule> = {
     label: "Birth of a child",
     primaryHouses: [{ house: 5 }],
     supportingHouses: [{ house: 2 }, { house: 11 }, { house: 9 }],
-    negatingHouses: [{ house: 1 }, { house: 4 }, { house: 10 }],
+    // The 12th and 6th counted from the 5th (the 4th and 10th) obstruct
+    // progeny. The 1st is NOT an obstructor: BPHS 19 reads the Lagna lord's
+    // link with the 5th lord as favouring children, and the chart reading
+    // (reading/children.ts) counts it as support.
+    negatingHouses: [{ house: 4 }, { house: 10 }],
     karakas: ["Ju"],
     vargas: ["D7", "D60"],
     transit: {

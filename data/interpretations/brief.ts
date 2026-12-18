@@ -143,7 +143,9 @@ function topItems(items: RankedItem[] | undefined, n = 3): SectionBrief["top"] {
 /** The next not-yet-passed windows, soonest first. */
 export function nextWindows(windows: TimingWindow[] | null | undefined, n = 2): TimingWindow[] {
   return (windows ?? [])
-    .filter((w) => w.phase !== "past")
+    // Background periods lean toward the theme but are not its time; the
+    // brief names only windows where promise, dasha and transit agree.
+    .filter((w) => w.phase !== "past" && w.tier !== "background")
     .sort((a, b) => a.start.getTime() - b.start.getTime())
     .slice(0, n);
 }
