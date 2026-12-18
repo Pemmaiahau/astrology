@@ -6,6 +6,7 @@ import { lordOf, name, names, nakOf, ord, planet, sentences, SIGNS, type Reading
 import { houseState, inSign, judge, planetState, VERDICT_WORD, whoEnd, type Factor } from "./judge";
 import { TWELFTH_LORD_IN } from "./lordEffects";
 import { topicTiming } from "./timeline";
+import { judgeGated, yogaFactor, type TopicGateSpec } from "./gates";
 import { confidenceLine, topicSections } from "./topic";
 
 const MOVABLE = [0, 3, 6, 9];
@@ -86,11 +87,14 @@ export function foreignFactors(rc: ReadingContext): Factor[] {
   return f;
 }
 
+/** Foreign residence for the gates: the 12th, Rahu (and the Moon), D4 not used. */
+export const FOREIGN_GATE: TopicGateSpec = { topic: "foreign link", house: 12, alt: [9], karakas: ["Ra", "Mo"] };
+
 export function foreignPart(rc: ReadingContext, withTiming: boolean): ReadingPart {
   const { chart } = rc;
   const lagna = chart.ascendant.sign;
   // Cut-offs from a 400-chart random sample (≈15% strong, 35% good, 35% mixed, 15% weak); see SOURCES.md.
-  const j = judge(foreignFactors(rc), { strong: 7.9, good: 5.2, weak: 2.3 });
+  const j = judgeGated(rc, foreignFactors(rc), FOREIGN_GATE);
   const report = buildForeignReport(chart, rc.vargas, rc.strengths);
   const items = report.blocks.find((b) => b.items?.length)?.items ?? [];
   const purpose = report.blocks.find((b) => b.heading === "What tends to take you there");
@@ -158,7 +162,7 @@ export function foreignPart(rc: ReadingContext, withTiming: boolean): ReadingPar
     title: "Foreign travel and settlement",
     subsections,
     detail,
-    verdict: { word: VERDICT_WORD[j.level], confidence: j.confidence },
+    verdict: { word: j.label!, confidence: j.confidence, reason: j.gate?.confidenceReason },
     summary: [verdictText],
   };
 }

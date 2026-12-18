@@ -1,5 +1,12 @@
 import { conditionalDashaLabel } from "@/utils/astrology/dashaConfirm";
 import { activeDashaAt, subPeriodsOf } from "@/utils/astrology/dasha";
+import { activeAshtottariAt, ashtottariApplicability, ashtottariDasha } from "@/utils/astrology/ashtottari";
+import { tropicalAscMc } from "@/utils/astrology/ascendant";
+import { getAyanamsha } from "@/utils/astrology/ayanamsha";
+import { SIGNS } from "@/utils/astrology/constants";
+import { solarReturn } from "@/utils/astrology/scan";
+import { isDayBirth } from "@/utils/astrology/shadbala";
+import { munthaAt } from "@/utils/astrology/varshaphala";
 import type { PlanetId } from "@/utils/astrology/types";
 import { HOUSE_GOVERNS } from "../significations";
 import { functionalRole } from "../synthesis";
@@ -89,6 +96,38 @@ export function timingPart(rc: ReadingContext): ReadingPart {
         hard.length ? `Most demanding: ${hard.map(label).join("; ")} — both lords are adverse and below strength; consolidate rather than expand in these.` : "No sub-period in the next 15 years has both lords adverse and weak.",
       ],
     });
+  }
+
+  // 4. Cross-checks: Varshaphal (Tajika) and Ashtottari when its conditions hold.
+  {
+    const bullets: string[] = [];
+    const m = munthaAt(rc.chart, now);
+    if (m) {
+      const st = planetState(rc, m.lord);
+      let annual = "";
+      try {
+        const y = now.getUTCFullYear();
+        let sr = solarReturn(rc.chart, rc.ayanamsha, y);
+        if (sr && sr > now) sr = solarReturn(rc.chart, rc.ayanamsha, y - 1);
+        if (sr && rc.chart.lat !== undefined && rc.chart.lon !== undefined) {
+          const asc = (tropicalAscMc(sr, rc.chart.lat, rc.chart.lon).asc - getAyanamsha(rc.ayanamsha, sr) + 360) % 360;
+          annual = ` The annual chart (solar return ${fmt(sr)}) rises in ${SIGNS[Math.floor(asc / 30)]}, your natal ${ord(((Math.floor(asc / 30) - rc.chart.ascendant.sign + 12) % 12) + 1)}.`;
+        }
+      } catch {
+        // no annual chart
+      }
+      bullets.push(`Varshaphal: this year's Muntha is in your ${ord(m.house)} (${SIGNS[m.sign]}), so the year turns on ${HOUSE_GOVERNS[m.house].short}; its lord ${name(m.lord)} is ${st.grade}, so the year ${st.grade === "strong" ? "goes well for it" : st.grade === "weak" ? "asks for care there" : "is mixed there"}.${annual} (The Tajika year lord is not computed.)`);
+    }
+    const mo = planet(rc, "Mo");
+    if (mo && rc.chart.birthUtc) {
+      const app = ashtottariApplicability(rc.chart, isDayBirth(rc.chart));
+      if (app.rahuRule && app.pakshaRule) {
+        const at = activeAshtottariAt(ashtottariDasha(mo.longitude, rc.chart.birthUtc), now);
+        if (at) bullets.push(`Ashtottari applies to this chart (${app.detail.replace(/\.$/, "")}): it runs ${name(at.maha.lord)}–${name(at.antar.lord)} to ${fmt(at.antar.end)}, read alongside Vimshottari.`);
+      }
+    }
+    bullets.push("Method: windows come from Vimshottari tied to the topic, the Antardasha judged from the Mahadasha lord, the Jupiter–Saturn double transit, transit bindus, Yogini and Chara (and Narayana for career) cross-checks, and are narrowed to Pratyantar periods. Timing is given as month ranges; day-level tara bala is not used.");
+    subsections.push({ heading: "Cross-checks", lead: [], bullets });
   }
 
   const lift = strongerPeriodAhead(rc);

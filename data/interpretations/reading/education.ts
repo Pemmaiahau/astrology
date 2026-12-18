@@ -4,6 +4,7 @@ import { joinAnd, lordOf, name, planet, SIGNS, type ReadingContext, type Reading
 import { inSign, judge, VERDICT_WORD, type Factor } from "./judge";
 import { conditionSubsection, fromPointFactors, houseFactors, karakaFactor, vargaFactors, vargaSubsection } from "./lifeTopic";
 import { relevance, topicTiming, type TimingSpec } from "./timeline";
+import { judgeGated, yogaFactor, type TopicGateSpec } from "./gates";
 import { confidenceLine, topicSections } from "./topic";
 
 /**
@@ -16,6 +17,8 @@ import { confidenceLine, topicSections } from "./topic";
 
 /** Cut-offs from a 400-chart random sample (≈15% strong, 35% good, 35% mixed, 15% weak); see SOURCES.md. */
 export const EDUCATION_CUT = { strong: 4.9, good: 0.6, weak: -3.2 };
+/** Education for the gates: the 4th (schooling), Mercury and Jupiter, D24. */
+export const EDUCATION_GATE: TopicGateSpec = { topic: "education", house: 4, karakas: ["Me", "Ju"], varga: "D24" };
 
 /** Fields each planet inclines study toward (Phaladeepika, Uttara Kalamrita; modern names). */
 const FIELD: Record<PlanetId, string> = {
@@ -94,7 +97,7 @@ function fieldsBlock(rc: ReadingContext): ReadingSubsection {
 
 export function educationPart(rc: ReadingContext, withTiming: boolean): ReadingPart {
   const lagna = rc.chart.ascendant.sign;
-  const j = judge(educationFactors(rc), EDUCATION_CUT);
+  const j = judgeGated(rc, educationFactors(rc), EDUCATION_GATE);
   const verdictText = {
     strong: "Learning comes naturally and goes far: higher education, specialised qualifications and lifelong study are all well supported.",
     good: "A good education is promised; study pays off, and higher qualifications are within reach with steady effort.",
@@ -124,7 +127,7 @@ export function educationPart(rc: ReadingContext, withTiming: boolean): ReadingP
     title: "Education and learning",
     subsections,
     detail,
-    verdict: { word: VERDICT_WORD[j.level], confidence: j.confidence },
+    verdict: { word: j.label!, confidence: j.confidence, reason: j.gate?.confidenceReason },
     summary: [verdictText],
   };
 }

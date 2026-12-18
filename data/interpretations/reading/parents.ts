@@ -3,6 +3,7 @@ import { name, planet, SIGNS, type ReadingContext, type ReadingPart, type Readin
 import { judge, VERDICT_WORD, type Factor } from "./judge";
 import { charaKarakaFactor, conditionSubsection, fromPointFactors, houseFactors, karakaFactor, mergeTimings, vargaFactors, vargaSubsection } from "./lifeTopic";
 import { topicTiming } from "./timeline";
+import { GATE_LABELS, judgeGated, type TopicGateSpec } from "./gates";
 import { confidenceLine, topicSections } from "./topic";
 
 /**
@@ -23,6 +24,9 @@ import { confidenceLine, topicSections } from "./topic";
 export const MOTHER_CUT = { strong: 3.8, good: 0.8, weak: -2.2 };
 export const FATHER_CUT = { strong: 2.4, good: -0.6, weak: -3.6 };
 export const PARENTS_CUT = { strong: 4.8, good: 0.6, weak: -4.0 };
+/** Mother: the 4th and the Moon; father: the 9th and the Sun (D12 for both). */
+export const MOTHER_GATE: TopicGateSpec = { topic: "mother", house: 4, karakas: ["Mo"], varga: "D12" };
+export const FATHER_GATE: TopicGateSpec = { topic: "father", house: 9, karakas: ["Su"], varga: "D12" };
 
 export function motherFactors(rc: ReadingContext): Factor[] {
   const f: Factor[] = [...houseFactors(rc, 4)];
@@ -68,10 +72,17 @@ export function parentsPart(rc: ReadingContext, withTiming: boolean): ReadingPar
   const lagna = rc.chart.ascendant.sign;
   const mf = motherFactors(rc);
   const ff = fatherFactors(rc);
-  const jm = judge(mf, MOTHER_CUT);
-  const jf = judge(ff, FATHER_CUT);
-  const j = judge([...mf, ...ff], PARENTS_CUT);
-  const verdictText = `${MOTHER_TEXT[jm.level]} ${FATHER_TEXT[jf.level]}`;
+  const jm = judgeGated(rc, mf, MOTHER_GATE);
+  const jf = judgeGated(rc, ff, FATHER_GATE);
+  // The two parents are never averaged: when both point the same way the
+  // overall word is the more guarded of the two; when they differ it is
+  // "Partially promised", and the text names each parent's own verdict.
+  const POS = ["Strongly promised", "Promised", "Promised with delay"];
+  const lowerOf = GATE_LABELS.indexOf(jm.label!) >= GATE_LABELS.indexOf(jf.label!) ? jm : jf;
+  const sameSide = POS.includes(jm.label!) === POS.includes(jf.label!) && (jm.label === "Partially promised") === (jf.label === "Partially promised");
+  const overall = sameSide ? lowerOf : { ...lowerOf, label: "Partially promised" as const, level: "mixed" as const, confidence: "Medium" as const };
+  const j = { ...overall, support: [...jm.support, ...jf.support], oppose: [...jm.oppose, ...jf.oppose], gate: lowerOf.gate && { ...lowerOf.gate, lines: [...(jm.gate?.lines ?? []).map((l) => `Mother — ${l}`), ...(jf.gate?.lines ?? []).map((l) => `Father — ${l}`)], confidenceReason: `mother: ${jm.gate?.confidenceReason}; father: ${jf.gate?.confidenceReason}` } };
+  const verdictText = `Mother: ${jm.label}. ${MOTHER_TEXT[jm.level]} Father: ${jf.label}. ${FATHER_TEXT[jf.level]}`;
 
   const timing = withTiming
     ? mergeTimings([
@@ -101,8 +112,8 @@ export function parentsPart(rc: ReadingContext, withTiming: boolean): ReadingPar
     : null;
 
   const blocks: ReadingSubsection[] = [
-    { heading: `Mother: ${VERDICT_WORD[jm.level]}`, lead: [`Read from the 4th (${SIGNS[(lagna + 3) % 12]}), the Moon${rc.jaimini ? (rc.jaimini.karakas.MK === "Mo" ? " (also the Matrikaraka)" : ` and the Matrikaraka ${name(rc.jaimini.karakas.MK)}`) : ""}.`], bullets: [...jm.support.slice(0, 2), ...jm.oppose.slice(0, 2)].map((x) => x.text) },
-    { heading: `Father: ${VERDICT_WORD[jf.level]}`, lead: [`Read from the 9th (${SIGNS[(lagna + 8) % 12]}), the Sun${rc.jaimini ? (rc.jaimini.karakas.PiK === "Su" ? " (also the Pitrikaraka)" : ` and the Pitrikaraka ${name(rc.jaimini.karakas.PiK)}`) : ""}.`], bullets: [...jf.support.slice(0, 2), ...jf.oppose.slice(0, 2)].map((x) => x.text) },
+    { heading: `Mother: ${jm.label}`, lead: [`Read from the 4th (${SIGNS[(lagna + 3) % 12]}), the Moon${rc.jaimini ? (rc.jaimini.karakas.MK === "Mo" ? " (also the Matrikaraka)" : ` and the Matrikaraka ${name(rc.jaimini.karakas.MK)}`) : ""}.`], bullets: [...jm.support.slice(0, 2), ...jm.oppose.slice(0, 2)].map((x) => x.text) },
+    { heading: `Father: ${jf.label}`, lead: [`Read from the 9th (${SIGNS[(lagna + 8) % 12]}), the Sun${rc.jaimini ? (rc.jaimini.karakas.PiK === "Su" ? " (also the Pitrikaraka)" : ` and the Pitrikaraka ${name(rc.jaimini.karakas.PiK)}`) : ""}.`], bullets: [...jf.support.slice(0, 2), ...jf.oppose.slice(0, 2)].map((x) => x.text) },
   ];
 
   const subsections = topicSections({
@@ -131,7 +142,7 @@ export function parentsPart(rc: ReadingContext, withTiming: boolean): ReadingPar
     title: "Parents — mother and father",
     subsections,
     detail,
-    verdict: { word: VERDICT_WORD[j.level], confidence: j.confidence },
+    verdict: { word: j.label!, confidence: j.confidence, reason: j.gate?.confidenceReason },
     summary: [verdictText],
   };
 }

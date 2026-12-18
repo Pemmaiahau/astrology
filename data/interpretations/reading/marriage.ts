@@ -12,6 +12,7 @@ import {
 import { SEVENTH_LORD_IN } from "./lordEffects";
 import { LAGNA_PHYSIQUE, PLANET_BODY } from "./tables";
 import { topicTiming, type TimingSpec } from "./timeline";
+import { judgeGated, yogaFactor, type TopicGateSpec } from "./gates";
 import { confidenceLine, topicSections } from "./topic";
 
 const MALEFIC: PlanetId[] = ["Sa", "Ma", "Su", "Ra", "Ke"];
@@ -37,6 +38,11 @@ const SPOUSE_SIGN: string[] = [
   "dignified and generous", "practical and precise", "graceful and fair-minded", "intense and loyal",
   "principled and outgoing", "practical, hardworking and possibly career-oriented", "independent and unconventional", "gentle and intuitive",
 ];
+
+/** The marriage topic for the gates: the 7th, Venus (and Jupiter for a woman), D9. */
+export function marriageGate(rc: ReadingContext): TopicGateSpec {
+  return { topic: "marriage", house: 7, karakas: rc.chart.meta.gender === "female" ? ["Ve", "Ju"] : ["Ve"], varga: "D9", combos: ["punarphoo", "venusRahu", "venusMars"] };
+}
 
 function spec(rc: ReadingContext): TimingSpec & { events: NonNullable<TimingSpec["events"]> } {
   const female = rc.chart.meta.gender === "female";
@@ -144,10 +150,13 @@ export function marriageFactors(rc: ReadingContext): Factor[] {
   const md = checkMangalDosha(chart);
   if (md.present) {
     const refs = [md.fromLagna ? "the Lagna" : "", md.fromMoon ? "the Moon" : "", md.fromVenus ? "Venus" : ""].filter(Boolean);
+    // A dosha is never confirmed from one chart alone: it is indicated here
+    // and settled only by matching with the partner's chart.
     f.push({
-      text: `Mangal Dosha forms from ${joinAnd(refs)}${md.effective ? "" : `, though it is cancelled (${md.cancellations[0]?.split(/[—.]/)[0].trim() ?? "by a classical exception"})`}.`,
-      w: md.effective ? -0.5 * refs.length : -0.2,
+      text: `Mangal Dosha is indicated from ${joinAnd(refs)}${md.effective ? " with no cancellation in this chart; it is not confirmed from one chart alone and must be checked against the partner's chart" : `, and it is cancelled (${md.cancellations[0]?.split(/[—.]/)[0].trim() ?? "by a classical exception"})`}.`,
+      w: md.effective ? -0.3 : -0.1,
       short: "Mangal Dosha",
+      src: "Mangal Dosha",
     });
   }
   return f;
@@ -178,7 +187,7 @@ export function marriagePart(rc: ReadingContext, withTiming: boolean): ReadingPa
   const { chart } = rc;
   const lagna = chart.ascendant.sign;
   // Cut-offs from a 400-chart random sample (≈15% strong, 35% good, 35% mixed, 15% weak); see SOURCES.md.
-  const j = judge(marriageFactors(rc), { strong: 3.2, good: -0.3, weak: -3.6 });
+  const j = judgeGated(rc, marriageFactors(rc), marriageGate(rc));
   const sum = j.oppose.map((x) => x.short);
   const verdictText =
     j.level === "strong"
@@ -186,7 +195,7 @@ export function marriagePart(rc: ReadingContext, withTiming: boolean): ReadingPa
       : j.level === "good"
         ? `A lasting marriage built on ${sum.includes("Venus afflicted in D9") || sum.includes("7th lord at junction") ? "duty and shared goals" : "affection and shared goals"}.${j.oppose.length >= 4 ? " The emotional temperature needs conscious tending, and there are periodic stress tests." : ""}`
         : j.level === "mixed"
-          ? `A lasting marriage built on duty and shared goals rather than easy romance. The emotional temperature needs conscious tending, and there are periodic stress tests.`
+          ? `Marriage is partially promised: A lasting marriage built on duty and shared goals rather than easy romance is possible, but the emotional temperature needs conscious tending, and there are periodic stress tests.`
           : "Marriage asks for patience and realistic expectations; delays, distance or strain are likely, and timing and partner choice matter a great deal.";
 
   let timing = withTiming ? topicTiming(rc, spec(rc)) : null;
@@ -250,7 +259,7 @@ export function marriagePart(rc: ReadingContext, withTiming: boolean): ReadingPa
     title: "Marriage and relationships",
     subsections,
     detail,
-    verdict: { word: VERDICT_WORD[j.level], confidence: j.confidence },
+    verdict: { word: j.label!, confidence: j.confidence, reason: j.gate?.confidenceReason },
     summary: [verdictText],
   };
 }

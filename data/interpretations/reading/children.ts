@@ -5,6 +5,7 @@ import { lordOf, name, names, ord, planet, SIGNS, type ReadingContext, type Read
 import { inSign, judge, planetState, VERDICT_WORD, type Factor } from "./judge";
 import { aspectsHouse, conditionSubsection, fromPointFactors, houseFactors, karakaFactor, MALEFIC, vargaFactors, vargaSubsection } from "./lifeTopic";
 import { topicTiming } from "./timeline";
+import { judgeGated, yogaFactor, type TopicGateSpec } from "./gates";
 import { confidenceLine, topicSections } from "./topic";
 
 /**
@@ -21,6 +22,8 @@ const SPARSE = [2, 4, 5];
 
 /** Cut-offs from a 400-chart random sample (≈15% strong, 35% good, 35% mixed, 15% weak); see SOURCES.md. */
 export const CHILDREN_CUT = { strong: 2.8, good: -0.2, weak: -3.3 };
+/** The children topic for the gates: the 5th, Jupiter, D7. */
+export const CHILDREN_GATE: TopicGateSpec = { topic: "children", house: 5, karakas: ["Ju"], varga: "D7" };
 
 export function childrenFactors(rc: ReadingContext): Factor[] {
   const lagna = rc.chart.ascendant.sign;
@@ -64,7 +67,7 @@ export function childrenFactors(rc: ReadingContext): Factor[] {
 
 export function childrenPart(rc: ReadingContext, withTiming: boolean): ReadingPart {
   const lagna = rc.chart.ascendant.sign;
-  const j = judge(childrenFactors(rc), CHILDREN_CUT);
+  const j = judgeGated(rc, childrenFactors(rc), CHILDREN_GATE);
   const verdictText = {
     strong: "Children are clearly promised, and they are a source of joy, pride and support.",
     good: "Children are promised and come in due course; the bond with them is a source of satisfaction.",
@@ -126,7 +129,7 @@ export function childrenPart(rc: ReadingContext, withTiming: boolean): ReadingPa
     title: "Children and progeny",
     subsections,
     detail,
-    verdict: { word: VERDICT_WORD[j.level], confidence: j.confidence },
+    verdict: { word: j.label!, confidence: j.confidence, reason: j.gate?.confidenceReason },
     summary: [verdictText],
   };
 }

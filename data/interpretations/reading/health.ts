@@ -9,6 +9,8 @@ import { houseState, inSign, judge, planetState, VERDICT_WORD, whoEnd, type Fact
 import { LAGNA_LORD_HEALTH } from "./lordEffects";
 import { LAGNA_PHYSIQUE, PLANET_BODY } from "./tables";
 import { saturnCycles, topicTiming } from "./timeline";
+import { judgeGated, yogaFactor, type TopicGateSpec } from "./gates";
+import { vargaFactors } from "./lifeTopic";
 import { confidenceLine, topicSections } from "./topic";
 
 /** The health evidence, weighed: resilience in Supporting, vulnerabilities in Opposing. */
@@ -45,6 +47,25 @@ export function healthFactors(rc: ReadingContext): Factor[] {
   for (const d of rc.extended.filter((x) => x.kind === "dosha" && !x.cancelled && !x.key.startsWith("gandanta") && x.key !== "pitru").slice(0, 2)) {
     f.push({ text: `${d.name} is present.`, w: -0.4, short: d.name });
   }
+  // Sensitive points for the body: the 22nd drekkana (from the Lagna) and the
+  // 64th navamsa (from the Moon), whose lords are watched in health matters.
+  {
+    const asc = chart.ascendant.longitude;
+    const drekSign = (Math.floor((asc + 210) % 360 / 30) + 4 * (Math.floor(((asc + 210) % 30) / 10))) % 12;
+    const khara = SIGN_LORDS[drekSign];
+    const ks = planetState(rc, khara);
+    if (ks.grade === "weak") f.push({ text: `${name(khara)}, lord of the 22nd drekkana (the Khara), is weak: its periods need health care.`, w: -0.4, short: "22nd drekkana lord weak", src: "22nd drekkana" });
+    const mo = planet(rc, "Mo");
+    if (mo) {
+      const n64 = (mo.longitude + 210) % 360;
+      const navSign = Math.floor(n64 / (30 / 9)) % 12;
+      const l64 = SIGN_LORDS[navSign];
+      const s64 = planetState(rc, l64);
+      if (s64.grade === "weak") f.push({ text: `${name(l64)}, lord of the 64th navamsa from the Moon, is weak: a vulnerable point in its periods.`, w: -0.4, short: "64th navamsa lord weak", src: "64th navamsa" });
+    }
+  }
+  // D30 (Trimsamsa, health and misfortune): its Lagna, 6th and 8th.
+  f.push(...vargaFactors(rc, "D30", [1, 6, 8], "health").map((x) => ({ ...x, w: Math.round(x.w * 0.6 * 10) / 10 })));
   return f;
 }
 
@@ -81,11 +102,14 @@ export function illnessGate(rc: ReadingContext, level: VerdictLevel): { allowed:
       };
 }
 
+/** Health for the gates: the Lagna, the Sun (vitality), D30. */
+export const HEALTH_GATE: TopicGateSpec = { topic: "health", house: 1, karakas: ["Su", "Mo"], varga: "D30", combos: ["mercuryRahu", "moonKetu"] };
+
 export function healthPart(rc: ReadingContext, withTiming: boolean): ReadingPart {
   const { chart } = rc;
   const lagna = chart.ascendant.sign;
   // Cut-offs from a 400-chart random sample (≈15% strong, 35% good, 35% mixed, 15% weak); see SOURCES.md.
-  const j = judge(healthFactors(rc), { strong: 2.9, good: -0.1, weak: -2.8 });
+  const j = judgeGated(rc, healthFactors(rc), HEALTH_GATE);
   const verdictText =
     j.level === "strong"
       ? "A robust constitution that recovers quickly; health is an asset to protect, not a worry."
@@ -155,7 +179,7 @@ export function healthPart(rc: ReadingContext, withTiming: boolean): ReadingPart
     title: "Health and things to watch",
     subsections,
     detail,
-    verdict: { word: VERDICT_WORD[j.level], confidence: j.confidence },
+    verdict: { word: j.label!, confidence: j.confidence, reason: j.gate?.confidenceReason },
     summary: [verdictText, cautions.headline],
   };
 }

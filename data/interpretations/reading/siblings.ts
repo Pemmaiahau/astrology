@@ -5,6 +5,7 @@ import { lordOf, name, names, ord, planet, SIGNS, type ReadingContext, type Read
 import { houseState, inSign, judge, VERDICT_WORD, type Factor } from "./judge";
 import { aspectsHouse, charaKarakaFactor, conditionSubsection, fromPointFactors, houseFactors, karakaFactor, vargaFactors, vargaSubsection } from "./lifeTopic";
 import { topicTiming } from "./timeline";
+import { judgeGated, yogaFactor, type TopicGateSpec } from "./gates";
 import { confidenceLine, topicSections } from "./topic";
 
 /**
@@ -21,6 +22,8 @@ import { confidenceLine, topicSections } from "./topic";
 
 /** Cut-offs from a 400-chart random sample (≈15% strong, 35% good, 35% mixed, 15% weak); see SOURCES.md. */
 export const SIBLINGS_CUT = { strong: 4.7, good: 1.4, weak: -1.6 };
+/** Siblings for the gates: the 3rd, Mars, D3. */
+export const SIBLINGS_GATE: TopicGateSpec = { topic: "sibling bond", house: 3, karakas: ["Ma"], varga: "D3" };
 
 const isOccupantOrAspect = (f: Factor) => f.short.endsWith(" in it") || f.short.endsWith("'s aspect") || f.short.endsWith("Dig Bala");
 
@@ -70,7 +73,7 @@ function courageBlock(rc: ReadingContext): ReadingSubsection {
 
 export function siblingsPart(rc: ReadingContext, withTiming: boolean): ReadingPart {
   const lagna = rc.chart.ascendant.sign;
-  const j = judge(siblingsFactors(rc), SIBLINGS_CUT);
+  const j = judgeGated(rc, siblingsFactors(rc), SIBLINGS_GATE);
   const verdictText = {
     strong: "Siblings are a real support: close, helpful and doing well in their own lives.",
     good: "Sibling bonds are good on the whole and helpful when it matters.",
@@ -111,7 +114,7 @@ export function siblingsPart(rc: ReadingContext, withTiming: boolean): ReadingPa
     title: "Siblings, courage and initiative",
     subsections,
     detail,
-    verdict: { word: VERDICT_WORD[j.level], confidence: j.confidence },
+    verdict: { word: j.label!, confidence: j.confidence, reason: j.gate?.confidenceReason },
     summary: [verdictText],
   };
 }

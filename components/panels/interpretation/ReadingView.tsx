@@ -9,6 +9,7 @@ import ConfidenceBadge from "./ConfidenceBadge";
 import { VerdictChip } from "./SectionCard";
 import StabilityBadge, { useVerdictStability } from "./StabilityBadge";
 import { useReadingContext } from "./useReadingContext";
+import { stableConfidence } from "@/data/interpretations/stability";
 
 const PART_TITLES: Record<string, string> = {
   personality: "Personality",
@@ -27,6 +28,7 @@ const PART_TITLES: Record<string, string> = {
 
 /** Headings that carry a direction get a coloured accent. */
 function accent(heading: string): string {
+  if (heading === "Gate check") return "text-fg-muted";
   if (heading === "Supporting") return "text-good";
   if (heading === "Opposing") return "text-bad";
   if (heading.startsWith("Verdict")) return "text-heading";
@@ -102,7 +104,10 @@ function LazyPart({ rc, index, defaultOpen }: { rc: ReadingContext; index: numbe
           <>
             <VerdictChip verdict={part.verdict.word} />
             <StabilityBadge flag={stability?.flags[builder.key]} />
-            <ConfidenceBadge value={part.verdict.confidence} />
+            <ConfidenceBadge
+              value={stableConfidence(part.verdict.confidence, stability?.flags[builder.key])}
+              reason={[part.verdict.reason, stability?.flags[builder.key] ? `lowered one step: ${stability.flags[builder.key].text}` : null].filter(Boolean).join("; ") || undefined}
+            />
           </>
         )}
       </button>
@@ -112,17 +117,38 @@ function LazyPart({ rc, index, defaultOpen }: { rc: ReadingContext; index: numbe
 }
 
 /** The astrologer's report: twelve parts, each weighed evidence, verdict and timing. */
+const ACCURACY: { value: "exact" | "15min" | "approximate"; label: string }[] = [
+  { value: "exact", label: "Exact" },
+  { value: "15min", label: "Within 15 min" },
+  { value: "approximate", label: "Approximate" },
+];
+
 export default function ReadingView() {
-  const { chart } = useChart();
+  const { chart, timeAccuracy, setTimeAccuracy } = useChart();
   const rc = useReadingContext();
   if (!rc) return null;
   return (
     <div className="space-y-3">
-      <h3 className="flex items-center gap-2 px-1 font-serif text-lg font-bold text-heading">
-        <ScrollText className="h-5 w-5" /> Chart reading
-      </h3>
+      <div className="flex flex-wrap items-center gap-2 px-1">
+        <h3 className="flex flex-1 items-center gap-2 font-serif text-lg font-bold text-heading">
+          <ScrollText className="h-5 w-5" /> Chart reading
+        </h3>
+        <label className="flex items-center gap-1.5 text-xs text-fg-muted">
+          Birth time
+          <select
+            value={timeAccuracy}
+            onChange={(e) => setTimeAccuracy(e.target.value as typeof timeAccuracy)}
+            className="rounded-md border border-line bg-surface px-1.5 py-0.5 text-xs text-fg"
+            title="Exact: full reading. Within 15 min: fine divisional charts (D10 and above, D60) are left out. Approximate: Moon chart only, no house-based timing."
+          >
+            {ACCURACY.map((a) => (
+              <option key={a.value} value={a.value}>{a.label}</option>
+            ))}
+          </select>
+        </label>
+      </div>
       {PART_BUILDERS.map((p, i) => (
-        <LazyPart key={`${p.key}-${chart?.birthUtc?.getTime() ?? 0}`} rc={rc} index={i} defaultOpen={i === 0} />
+        <LazyPart key={`${p.key}-${chart?.birthUtc?.getTime() ?? 0}-${timeAccuracy}`} rc={rc} index={i} defaultOpen={i === 0} />
       ))}
     </div>
   );

@@ -24,12 +24,29 @@ export function topicSections(opts: {
   out.push({ heading: "Supporting", lead: [], bullets: opts.j.support.slice(0, max).map((f) => f.text) });
   out.push({ heading: "Opposing", lead: [], bullets: opts.j.oppose.length ? opts.j.oppose.slice(0, max).map((f) => f.text) : ["Nothing significant opposes this area."] });
   out.push(...(opts.blocks ?? []).filter((b) => b.lead.length + b.bullets.length > 0));
-  out.push({ heading: `Verdict: ${VERDICT_WORD[opts.j.level]}`, lead: [opts.verdict], bullets: [`Confidence: ${opts.confidence}`] });
+  const g = opts.j.gate;
+  if (g) out.push({ heading: "Gate check", lead: [], bullets: g.lines });
+  const word = opts.j.label ?? VERDICT_WORD[opts.j.level];
+  const conflict = g?.conflict ? [`Both sides: ${g.conflict}`] : [];
+  out.push({
+    heading: `Verdict: ${word}`,
+    lead: [
+      opts.verdict,
+      ...(word === "Promised with delay" ? ["The promise is real but arrives after delay or testing; it is not denied."] : []),
+      ...(word === "Not promised in this form" ? ["It is not promised in its conventional form; what the chart does allow comes in another shape or through effort."] : []),
+      ...conflict,
+    ],
+    bullets: [`Confidence: ${opts.confidence}${g ? ` Reason: ${g.confidenceReason}.` : ""}`],
+  });
   const t = opts.timing;
   if (t) {
     if (t.past.length) out.push({ heading: "Timing: past", lead: [], bullets: t.past });
     if (t.now.length) out.push({ heading: "Timing: now", lead: [], bullets: t.now });
-    const ahead = [...t.ahead, ...t.transits, ...(opts.timingExtra ?? [])];
+    const notPromised = word === "Weak" || word === "Not promised in this form";
+    const ahead = [
+      ...(notPromised && (t.ahead.length || t.transits.length) ? ["Transit never gives what the birth chart and dasha do not promise: the periods below touch or test this area rather than deliver it."] : []),
+      ...t.ahead, ...t.transits, ...(opts.timingExtra ?? []),
+    ];
     if (ahead.length) out.push({ heading: "Timing: ahead", lead: [], bullets: ahead });
   } else if (opts.timingExtra?.length) {
     out.push({ heading: "Timing: ahead", lead: [], bullets: opts.timingExtra });

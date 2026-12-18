@@ -31,8 +31,9 @@ export function useReadingContext(): ReadingContext | null {
             special: ctx.specialPoints,
             dashaTree: ctx.dashaTree,
             confirm: ctx.confirm,
+            timeAccuracy: ctx.timeAccuracy,
           })
         : null,
-    [chart, ctx.ayanamsha, ctx.now, ctx.vargas, ctx.jaimini, ctx.shadbala, ctx.bhavaBala, ctx.ashtakavarga, ctx.strengths, ctx.yogas, ctx.extendedYogas, ctx.specialPoints, ctx.dashaTree, ctx.confirm]
+    [ctx.timeAccuracy, chart, ctx.ayanamsha, ctx.now, ctx.vargas, ctx.jaimini, ctx.shadbala, ctx.bhavaBala, ctx.ashtakavarga, ctx.strengths, ctx.yogas, ctx.extendedYogas, ctx.specialPoints, ctx.dashaTree, ctx.confirm]
   );
 }

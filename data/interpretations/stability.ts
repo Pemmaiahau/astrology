@@ -22,6 +22,17 @@ import { buildReading } from "./reading";
 
 export const STABILITY_MINUTES = 10;
 
+/**
+ * Gate 0: a verdict that changes within ±10 minutes is held one step less
+ * firmly. Numeric confidences are left as they are.
+ */
+export function stableConfidence<T>(confidence: T, flag: StabilityFlag | null | undefined): T {
+  if (!flag) return confidence;
+  if (confidence === "High") return "Medium" as T;
+  if (confidence === "Medium") return "Low" as T;
+  return confidence;
+}
+
 export interface StabilityFlag {
   key: string;
   now: string;

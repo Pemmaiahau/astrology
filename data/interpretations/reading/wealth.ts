@@ -2,6 +2,7 @@ import { SIGN_LORDS } from "@/utils/astrology/constants";
 import type { PlanetId } from "@/utils/astrology/types";
 import { buildWealthReport } from "../wealth";
 import { houseSubsection } from "./common";
+import { vargaFactors } from "./lifeTopic";
 import {
   DIGNITY_WORD, joinAnd, lordOf, name, names, ord, planet, sav, sentences, SIGNS, vargaPos,
   type ReadingContext, type ReadingPart, type ReadingSubsection,
@@ -11,6 +12,7 @@ import {
 } from "./judge";
 import { ELEVENTH_LORD_IN, SECOND_LORD_IN } from "./lordEffects";
 import { saturnCycles, topicTiming } from "./timeline";
+import { judgeGated, yogaFactor, type TopicGateSpec } from "./gates";
 import { confidenceLine, topicSections } from "./topic";
 
 const WEALTH_YOGA = (key: string, name = "") =>
@@ -124,15 +126,8 @@ export function wealthFactors(rc: ReadingContext): Factor[] {
     // One bullet for all wealth yogas; each adds weight by the strength of its planets.
     const seen = new Set<string>();
     const ys = [...rc.yogas, ...rc.extended].filter((x) => WEALTH_YOGA(x.key, x.name) && (seen.has(x.name) ? false : (seen.add(x.name), true))).slice(0, 4);
-    if (ys.length) {
-      let w = 0;
-      const parts = ys.map((y) => {
-        const weak = y.planets.filter((id) => planetState(rc, id).grade === "weak");
-        w += weak.length ? 0.4 : 0.7;
-        return `${y.name}${y.planets.length ? ` (${names(y.planets)}${weak.length ? `; ${names(weak)} weak` : ""})` : ""}`;
-      });
-      f.push({ text: `${ys.length > 1 ? "Wealth yogas present" : "A wealth yoga is present"}: ${joinAnd(parts)}.`, w: Math.min(2, w), short: ys.length > 1 ? "wealth yogas" : ys[0].name.replace(/ \(.*\)$/, "") });
-    }
+    const yf = yogaFactor(rc, ys, "wealth", 0.7);
+    if (yf) f.push(yf);
     // Dainya Parivartana: an exchange with a dusthana lord — gains through upheaval.
     const dainya = rc.yogas.find((y) => y.key.startsWith("parivartana") && /Dainya/i.test(y.name));
     if (dainya) f.push({ text: `${dainya.name} (${names(dainya.planets)}) ties a dusthana into the exchange, so some gains come through upheaval or others' crises.`, w: -0.4, short: "Dainya Parivartana" });
@@ -161,8 +156,13 @@ export function wealthFactors(rc: ReadingContext): Factor[] {
   for (const id of inSign(rc, (chart.ascendant.sign + 7) % 12).filter((x) => ["Ma", "Sa", "Ra", "Ke", "Su"].includes(x))) {
     f.push({ text: `${name(id)} in the 8th brings sudden expenses as well as sudden gains.`, w: -0.4, short: `${name(id)} in the 8th` });
   }
+  // D4 (property and fixed assets): its Lagna and 4th, with Mars as karaka.
+  f.push(...vargaFactors(rc, "D4", [1, 4], "property", "Ma").map((x) => ({ ...x, w: Math.round(x.w * 0.6 * 10) / 10 })));
   return f;
 }
+
+/** Wealth for the gates: the 2nd, Jupiter (dhana karaka), D2. */
+export const WEALTH_GATE: TopicGateSpec = { topic: "wealth", house: 2, alt: [11], karakas: ["Ju"], varga: "D2" };
 
 function propertyBlock(rc: ReadingContext): ReadingSubsection {
   const lines: string[] = [];
@@ -213,7 +213,7 @@ export function wealthPart(rc: ReadingContext, withTiming: boolean): ReadingPart
   const { chart } = rc;
   const lagna = chart.ascendant.sign;
   // Cut-offs from a 400-chart random sample (≈15% strong, 35% good, 35% mixed, 15% weak); see SOURCES.md.
-  const j = judge(wealthFactors(rc), { strong: 9.5, good: 5, weak: 1.4 });
+  const j = judgeGated(rc, wealthFactors(rc), WEALTH_GATE);
   const report = buildWealthReport(chart, rc.vargas, rc.strengths, rc.yogas, { extended: rc.extended, special: rc.special });
   const items = report.blocks.find((b) => b.items?.length)?.items ?? [];
   const opp = j.oppose.map((x) => x.short);
@@ -313,7 +313,7 @@ export function wealthPart(rc: ReadingContext, withTiming: boolean): ReadingPart
     title: "Wealth",
     subsections,
     detail,
-    verdict: { word: VERDICT_WORD[j.level], confidence: j.confidence },
+    verdict: { word: j.label!, confidence: j.confidence, reason: j.gate?.confidenceReason },
     summary: [verdictText],
   };
 }

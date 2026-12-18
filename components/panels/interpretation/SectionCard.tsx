@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import ConfidenceBadge, { type ConfidenceValue } from "./ConfidenceBadge";
 import type { StabilityFlag } from "@/data/interpretations/stability";
 import StabilityBadge from "./StabilityBadge";
+import { stableConfidence } from "@/data/interpretations/stability";
 
 /**
  * Collapsible card shell for the Interpretation sections — the visual
@@ -15,6 +16,12 @@ import StabilityBadge from "./StabilityBadge";
  */
 
 const VERDICT_STYLE: Record<string, string> = {
+  "Strongly promised": "bg-good-soft text-good ring-good-ring",
+  Promised: "bg-info-soft text-info ring-info-ring",
+  "Promised with delay": "bg-info-soft text-info ring-info-ring",
+  "Partially promised": "bg-primary-soft text-heading ring-primary-ring",
+  Weak: "bg-warn-soft text-warn ring-warn-ring",
+  "Not promised in this form": "bg-bad-soft text-bad ring-bad-ring",
   "Strong promise": "bg-good-soft text-good ring-good-ring",
   "Good promise": "bg-info-soft text-info ring-info-ring",
   Supportive: "bg-info-soft text-info ring-info-ring",
@@ -89,7 +96,7 @@ export default function SectionCard({
         </span>
         {verdict && <VerdictChip verdict={verdict} />}
         {verdict && <StabilityBadge flag={uncertain} />}
-        {confidence !== undefined && <ConfidenceBadge value={confidence} />}
+        {confidence !== undefined && <ConfidenceBadge value={stableConfidence(confidence, uncertain)} reason={uncertain ? `Lowered one step: ${uncertain.text}` : undefined} />}
       </button>
       {open && (
         <div className="space-y-4 px-4 pb-4">

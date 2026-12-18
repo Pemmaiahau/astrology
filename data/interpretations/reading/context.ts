@@ -41,7 +41,7 @@ export interface ReadingPart {
   /** The full working (house, varga and yoga detail) behind a "Full reasoning" toggle. */
   detail?: ReadingSubsection[];
   /** Verdict word and confidence, for headers and cards. */
-  verdict?: { word: string; confidence: "High" | "Medium" | "Low" };
+  verdict?: { word: string; confidence: "High" | "Medium" | "Low"; reason?: string };
 }
 
 export interface ReadingContext {
@@ -60,10 +60,15 @@ export interface ReadingContext {
   dashaTree: DashaPeriod[] | null;
   confirm: ConfirmContext | null;
   avasthas: AvasthaSet[];
+  /**
+   * How far the birth time can be trusted (Gate 0 / confidence rules):
+   * exact, within about 15 minutes, or approximate. Defaults to exact.
+   */
+  timeAccuracy?: "exact" | "15min" | "approximate";
 }
 
 export function buildReadingContext(
-  base: Omit<ReadingContext, "avasthas">
+  base: Omit<ReadingContext, "avasthas" | "timeAccuracy"> & { timeAccuracy?: ReadingContext["timeAccuracy"] }
 ): ReadingContext {
   return { ...base, avasthas: computeAvasthas(base.chart) };
 }

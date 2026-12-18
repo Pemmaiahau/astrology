@@ -14,6 +14,7 @@ import {
 import { TENTH_LORD_IN } from "./lordEffects";
 import { article, SIGN_TONE } from "./tables";
 import { topicTiming, type TimingSpec } from "./timeline";
+import { judgeGated, yogaFactor, type TopicGateSpec } from "./gates";
 import { confidenceLine, retext, topicSections } from "./topic";
 
 const STATUS_YOGA = (key: string) =>
@@ -294,15 +295,8 @@ export function careerFactors(rc: ReadingContext): Factor[] {
     // One bullet for all status yogas; each adds weight by the strength of its planets.
     const seen = new Set<string>();
     const ys = [...rc.yogas, ...rc.extended].filter((x) => STATUS_YOGA(x.key) && !x.key.startsWith("nbrj-") && (seen.has(x.name) ? false : (seen.add(x.name), true))).slice(0, 4);
-    if (ys.length) {
-      let w = 0;
-      const parts = ys.map((y) => {
-        const weak = y.planets.filter((id) => planetState(rc, id).grade === "weak");
-        w += weak.length ? 0.4 : 0.8;
-        return `${y.name}${y.planets.length ? ` (${names(y.planets)}${weak.length ? `; ${names(weak)} weak, so partial` : ""})` : ""}`;
-      });
-      f.push({ text: `${ys.length > 1 ? "Status yogas present" : "A status yoga is present"}: ${joinAnd(parts)}.`, w: Math.min(2, w), short: ys.length > 1 ? "status yogas" : ys[0].name.replace(/ \(.*\)$/, "") });
-    }
+    const yf = yogaFactor(rc, ys, "status");
+    if (yf) f.push(yf);
   }
 
   // The Avayogi touching the career.
@@ -317,6 +311,17 @@ export function careerFactors(rc: ReadingContext): Factor[] {
   return f;
 }
 
+export const CAREER_GATE: TopicGateSpec = { topic: "career", house: 10, karakas: ["Su", "Sa"], varga: "D10", combos: ["sunSaturn"] };
+
+const CAREER_WORD: Record<string, string> = {
+  "Strongly promised": "The career is strongly promised",
+  Promised: "The career is promised",
+  "Promised with delay": "The career is promised, with delay",
+  "Partially promised": "The career is partially promised",
+  Weak: "The career promise is weak and asks for sustained effort",
+  "Not promised in this form": "The career is not promised in a conventional form",
+};
+
 const CAREER_EVENTS: NonNullable<TimingSpec["events"]> = [
   { key: "firstJob", label: "a first job" },
   { key: "promotion", label: "a promotion" },
@@ -329,7 +334,7 @@ export function careerPart(rc: ReadingContext, withTiming: boolean): ReadingPart
   const l10 = SIGN_LORDS[(lagna + 9) % 12];
   const p10 = planet(rc, l10);
   // Cut-offs from a 400-chart random sample (≈15% strong, 35% good, 35% mixed, 15% weak); see SOURCES.md.
-  const j = judge(careerFactors(rc), { strong: 6, good: 2.5, weak: -0.5 });
+  const j = judgeGated(rc, careerFactors(rc), CAREER_GATE);
 
   // Profession types.
   const prof = professions(rc);
@@ -351,7 +356,7 @@ export function careerPart(rc: ReadingContext, withTiming: boolean): ReadingPart
       : h10 !== "weak" && j.level !== "weak" && j.level !== "mixed"
         ? `Senior-specialist or managerial authority is indicated${sunP && [6, 8, 12].includes(sunP.house) || sun.grade !== "strong" ? " rather than a top political-style position" : ""}.`
         : "Standing is built step by step, through skill and persistence rather than position.";
-  const verdictText = `${j.level === "strong" ? "Strong career promise" : j.level === "good" ? "Good career promise" : j.level === "mixed" ? "Mixed career promise" : "The career asks for sustained effort"}. Rise comes through ${p10 ? RISE_BY[p10.house - 1] : "effort"}. ${level}`;
+  const verdictText = `${CAREER_WORD[j.label!]}. Rise comes through ${p10 ? RISE_BY[p10.house - 1] : "effort"}. ${level}`;
   const fieldConf = prof.tags[0] && prof.tags[0].by.length >= 4 ? "High" : prof.tags[0] && prof.tags[0].by.length >= 3 ? "Medium" : "Low";
 
   const timing = withTiming && rc.jaimini
@@ -445,7 +450,7 @@ export function careerPart(rc: ReadingContext, withTiming: boolean): ReadingPart
     title: "Career",
     subsections,
     detail,
-    verdict: { word: VERDICT_WORD[j.level], confidence: j.confidence },
+    verdict: { word: j.label!, confidence: j.confidence, reason: j.gate?.confidenceReason },
     summary: [verdictText],
   };
 }

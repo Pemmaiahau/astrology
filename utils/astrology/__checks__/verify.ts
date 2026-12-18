@@ -129,6 +129,7 @@ import { buildLifeEventTimeline } from "../../../data/interpretations/lifeEvents
 import { marriageFactors as marriageFactors21 } from "../../../data/interpretations/reading/marriage";
 import { healthFactors as healthFactors21 } from "../../../data/interpretations/reading/health";
 import { judge as judge21 } from "../../../data/interpretations/reading/judge";
+import { healthLevel as healthLevel21, marriageLevel as marriageLevel21 } from "../../../data/interpretations/eventGates";
 import { verdictStability as verdictStability21 } from "../../../data/interpretations/stability";
 import { EVENT_RULES as EVENT_RULES21, resolveHouses as resolveHouses21 } from "../rectification/eventRules";
 import { buildSpeculationDepth } from "../../../data/interpretations/speculationDepth";
@@ -4197,13 +4198,17 @@ console.log("\n=== Phase 6: birth time rectification ===");
   has17("D10 Moon own sign in the Lagna, AmK Venus in the 10th", "career", "Supporting", /Moon is in its own sign in the D10 Lagna.*Amatyakaraka Venus is in the D10 10th/);
   has17("A10 in Sagittarius with the Atmakaraka — problem-solver image", "career", "Supporting", /A10 is in Sagittarius .* the Atmakaraka Jupiter\. .*problem-solver/);
   has17("10th lord in the 8th — opposing, sudden changes", "career", "Opposing", "The 10th lord sits in the 8th: career brings sudden changes, office politics, restructurings");
-  has17("10th SAV 28 only average — opposing", "career", "Opposing", "The 10th has SAV 28, only average.");
+  // Gate 2: SAV 28+ is supportive.
+  has17("10th SAV 28 supportive (28 or more)", "career", "Supporting", "The 10th has SAV 28, supportive (28 or more).");
   has17("D10 strains: Sun in the 8th, Mercury in the 7th, Saturn in the Lagna", "career", "Opposing", /Sun in the D10 8th \(friction with bosses or government\).*Mercury.*D10 7th.*Saturn in the D10 Lagna/);
   has17("Rahu the Avayogi — opposing", "career", "Opposing", "Rahu is the Avayogi");
   has17("Job vs business: A10 and Lagna lord in the 6th favour employment", "career", "Job vs. business", /A10 in the 6th,? (and )?the Lagna lord in the 6th.* favour employment/);
   has17("Profession list includes finance/risk and healthcare", "career", "Profession types", /Finance, risk, insurance[\s\S]*Healthcare/);
-  check("Reference reading: career verdict is Strong with High confidence",
-    part("career").verdict?.word === "Strong promise" && part("career").verdict?.confidence === "High", JSON.stringify(part("career").verdict));
+  // Gates: triad 2 of 3 with 8 independent supporting factors is "Promised";
+  // the 10th lord Mars (the yogakaraka) in the 8th delays it (Gate 5.4).
+  check("Reference reading: career verdict is Promised with delay, with a confidence reason",
+    part("career").verdict?.word === "Promised with delay" && !!part("career").verdict?.reason, JSON.stringify(part("career").verdict));
+  has17("career gate check: the 10th lord in the 8th delays, does not deny", "career", "Gate check", /the 10th lord in the 8th \(reduce or delay, do not deny\)/);
   has17("career: senior-specialist authority, not a top political position", "career", "Verdict", "Senior-specialist or managerial authority is indicated rather than a top political-style position.");
   // Timing comes from the shared engine (promise + dasha + double transit), so
   // these pin its conclusions rather than the older dasha-relevance wording.
@@ -4215,14 +4220,14 @@ console.log("\n=== Phase 6: birth time rectification ===");
   // Wealth.
   has17("11th SAV above the 12th — a natural saver", "wealth", "Supporting", "The 11th SAV (31) is well above the 12th (22), so income tends to exceed expenses");
   has17("D2: Sun moolatrikona, Moon own sign, Jupiter exalted", "wealth", "Supporting", /D2 is excellent: .*Sun is in its moolatrikona.*Moon is in its own sign.*Jupiter is exalted/);
-  has17("Saturn aspects the 2nd — slow accumulation", "wealth", "Opposing", "aspects the 2nd, so accumulation is slow and family expenses are significant");
+  has17("Saturn aspects the 2nd — slow accumulation, with its strength", "wealth", "Opposing", /aspects the 2nd \((full|three-quarter|half|quarter) strength, (mutual|one-way), \d+° from exact\), so accumulation is slow and family expenses are significant/);
   has17("2nd lord Sun in the 6th — loans, money lent", "wealth", "Opposing", "The 2nd lord Sun sits in the 6th: this points to EMIs or loans");
   has17("5th afflicted — speculation loses", "wealth", "Opposing", /The 5th is afflicted by Saturn, Ketu and Mercury, plus Rahu's aspect/);
   has17("Mars in the 8th — sudden expenses", "wealth", "Opposing", "Mars in the 8th brings sudden expenses as well as sudden gains.");
   has17("Property strong, Venus moolatrikona in the D4 Lagna", "wealth", "Property and vehicles", /Property: Strong\..*4th SAV is 37.*Venus is in its moolatrikona in the D4 Lagna/);
   has17("Indu Lagna in Pisces, matures in the Jupiter Mahadasha", "wealth", "Supporting", /The Indu Lagna is in Pisces .* Jupiter Mahadasha/);
   check("Reference reading: wealth verdict is Good (above-average) and not the speculative stream",
-    part("wealth").verdict?.word === "Good promise" && !/speculation & windfalls/.test(part("wealth").summary[0]), part("wealth").summary[0]);
+    part("wealth").verdict?.word === "Promised with delay" && !/speculation & windfalls/.test(part("wealth").summary[0]), `${part("wealth").verdict?.word}: ${part("wealth").summary[0]}`);
 
   // Marriage.
   has17("Venus in the 7th in a great friend's sign — supporting", "marriage", "Supporting", "Venus, the marriage karaka, is in the 7th in a great friend's sign");
@@ -4234,10 +4239,14 @@ console.log("\n=== Phase 6: birth time rectification ===");
   has17("7th lord at a junction, tight with Ketu", "marriage", "Opposing", "The 7th lord Saturn is at a sign junction and tight with Ketu.");
   has17("Rahu in the 2nd from the Upapada", "marriage", "Opposing", "Rahu sits in the 2nd from the Upapada (Taurus).");
   has17("D9 Venus with Saturn and Ketu", "marriage", "Opposing", "In D9, Venus is with Saturn and Ketu, giving a duty-bound marriage with phases of emotional distance.");
-  has17("Mangal Dosha from the Lagna", "marriage", "Opposing", "Mangal Dosha forms from the Lagna");
+  // Gate 3: a dosha is never confirmed from one chart alone.
+  has17("Mangal Dosha from the Lagna, indicated not confirmed", "marriage", "Opposing", /Mangal Dosha is indicated from the Lagna.*not confirmed from one chart alone/);
   has17("Spouse: practical, hardworking, responsible", "marriage", "Spouse", /practical, hardworking, responsible/);
-  has17("Most likely marriage window in the Mars Mahadasha, Chara confirming", "marriage", "Timing: past", /Most likely marriage window: 20(0[6-9]|1[0-3])–20(1[0-3]), the Mars–(Saturn|Venus) period\..*Chara dasha agree/);
-  has17("Rahu enters Capricorn (the 7th) in Dec 2026", "marriage", "Timing: ahead", /Rahu enters Capricorn \(the 7th\) on \d+ Dec 2026/);
+  // Since Sade Sati is judged by Moon strength and Saturn's role (Gate 4.6),
+  // Rahu–Rahu edges Mars–Venus; both stay windows with Chara confirming.
+  has17("Most likely marriage window 2006–16, Chara confirming", "marriage", "Timing: past", /Most likely marriage window: 20(0[6-9]|1[0-6])–20(1[0-6]), the (Mars–(Saturn|Venus)|Rahu–Rahu) period\..*Chara dasha agree/);
+  has17("Mars–Venus remains a marriage window", "marriage", "Timing: past", /Mars–Venus \(2011–12\) was a window for marriage/);
+  has17("Rahu enters Capricorn (the 7th) in Dec 2026, as a month", "marriage", "Timing: ahead", /Rahu enters Capricorn \(the 7th\) in Dec 2026/);
   has17("Rahu passes over natal Venus in early 2027", "marriage", "Timing: ahead", /Rahu passes over natal Venus \(23° Capricorn\) around (Feb|Mar|Apr|May) 2027/);
   has17("Marriage verdict: lasting, built on duty and shared goals", "marriage", "Verdict", "A lasting marriage built on duty and shared goals");
 
@@ -4414,9 +4423,9 @@ console.log("\n=== Phase 6: birth time rectification ===");
     const flat = (k: string) => JSON.stringify(partB(k));
     check("Reading: twelve parts in order, Timing last", partsB.map((p) => p.key).join() === "personality,career,wealth,marriage,foreign,health,children,education,siblings,parents,spirituality,timing" && partsB.map((p) => p.number).join() === "1,2,3,4,5,6,7,8,9,10,11,12");
     check("Reading (1984 Madikeri): the father reads weaker than the mother — the 9th has the lowest Bhava Bala",
-      /Father: (Weak|Mixed)/.test(flat("parents")) && /Mother: (Good|Strong)/.test(flat("parents")) && flat("parents").includes("The 9th is among the weakest houses (Bhava Bala 4.26, rank 12 of 12)"));
+      /Father: (Weak|Partially promised)/.test(flat("parents")) && /Mother: (Strongly promised|Promised)\b/.test(flat("parents")) && flat("parents").includes("The 9th is among the weakest houses (Bhava Bala 4.26, rank 12 of 12)"));
     check("Reading (1984 Madikeri): Ishta Devata Gauri appears in Part 11", flat("spirituality").includes("Ishta Devata: Gauri (Parvati)"));
-    check("Reading (1984 Madikeri): siblings Supporting starts from the 3rd's top SAV (38)", partB("siblings").subsections[0].bullets[0].includes("The 3rd has SAV 38, the highest in the chart"));
+    check("Reading (1984 Madikeri): siblings Supporting cites the 3rd's top SAV (38)", partB("siblings").subsections[0].bullets.some((b) => b.includes("The 3rd has SAV 38, the highest in the chart")));
     check("Reading: no part forecasts a parent's death or pronounces childlessness",
       !/\bdeath|\bdie[sd]?\b|childless|no children/i.test(flat("parents") + flat("children")));
     check("Reading: the new parts carry no undefined / NaN and no bare 'Its lord'",
@@ -4522,13 +4531,16 @@ console.log("\n=== Phase 6: birth time rectification ===");
   check("Reading report: sections in order",
     h2.join(" | ") === "About this report | Your chart at a glance | Your nature and personality | Career, profession and status | Wealth, income and property | Marriage, spouse and relationships | Foreign travel and settlement | Health and well-being | Children | Education and learning | Siblings, courage and initiative | Parents: mother and father | Spirituality and the inner life | Special combinations (yogas) in your chart | The periods of your life | Things to watch, and what helps | Favourable colours, days, numbers and directions | Your twelve houses in detail | Terms used in this report",
     h2.join(" | "));
-  const leftover = md20.match(/Shadbala|\bSAV\b|Bhava Bala|\brupas?\b|Drik Bala|Argala|\bD\d{1,2}\b|\bA\d{1,2}\b|Navamsa|Karakamsa|\bChara\b|Yogini|Sookshma|Pratyantar|avastha|Vimshopaka|Ashtakavarga|\d+°|\d+'|×|out of 100|BPHS/g);
+  // The "How this verdict was reached" block cites the gate factors by name
+  // (D9, SAV, Bhava Bala…) on purpose; everything else stays figure-free.
+  const md20plain = md20.replace(/### How this verdict was reached\n\n(?:- .*\n)+/g, "");
+  const leftover = md20plain.match(/Shadbala|\bSAV\b|Bhava Bala|\brupas?\b|Drik Bala|Argala|\bD\d{1,2}\b|\bA\d{1,2}\b|Navamsa|Karakamsa|\bChara\b|Yogini|Sookshma|Pratyantar|avastha|Vimshopaka|Ashtakavarga|\d+°|\d+'|×|out of 100|BPHS/g);
   check("Reading report: no calculation figures, divisional charts or cross-check systems", !leftover, leftover?.slice(0, 5).join(", "));
   check("Reading report: no undefined / NaN / empty asides", !/undefined|NaN|\(\s*\)/.test(md20));
   check("Reading report: key facts name the Lagna, Moon sign, nakshatra and running period",
     md20.includes("| Ascendant (Lagna) | Cancer |") && md20.includes("| Moon sign (Rashi) | Sagittarius |") && md20.includes("| Birth star (Nakshatra) | Purva Ashadha |") && md20.includes("| Current period | Rahu Mahadasha, Venus Antardasha (until Jun 2028) |"));
   check("Reading report: every life area carries its verdict and timing",
-    (md20.match(/^\*\*Overall: (?:Strong|Good|Mixed|Weak) promise\.\*\*/gm) ?? []).length === 10 && (md20.match(/^### The years ahead$/gm) ?? []).length === 10);
+    (md20.match(/^\*\*Overall: (?:Strongly promised|Promised|Promised with delay|Partially promised|Weak|Not promised in this form)\.\*\*/gm) ?? []).length === 10 && (md20.match(/^### The years ahead$/gm) ?? []).length === 10);
   check("Reading report: all twelve houses and every caution with its remedy",
     (md20.match(/^### \d+(?:st|nd|rd|th) House — /gm) ?? []).length === 12 && (md20.match(/^\*\*What helps:\*\*/gm) ?? []).length === caut20.cautions.length);
   check("Reading report: all four Mahadashas ahead survive the clean-up",
@@ -4569,12 +4581,13 @@ console.log("\n=== Phase 6: birth time rectification ===");
       const promise = tl.promises.find((p) => p.key === e.key)!;
       if (e.window.tier === "window" && promise.score < 45 && !["illness", "accident", "litigation", "divorce", "breakup", "jobLoss"].includes(e.key)) lowPromiseWin++;
     }
-    const ml = judge21(marriageFactors21(rc), { strong: 3.2, good: -0.3, weak: -3.6 }).level;
+    // The same gated level the reading prints (Gate 0–5), shared with eventGates.
+    const ml = marriageLevel21(rc);
     const div = by("divorce");
     if (div.length && ml !== "weak") divorceBad++;
     if (div.length && (!mar.length || div[0].window.start < mar[0].window.start)) divorceEarly++;
     if (by("remarriage").length && !div.length && ml !== "weak") remarriageBad++;
-    const hl = judge21(healthFactors21(rc), { strong: 2.9, good: -0.1, weak: -2.8 }).level;
+    const hl = healthLevel21(rc);
     if (by("illness").length && hl !== "weak" && hl !== "mixed") illnessBad++;
     for (const k of ["illness", "accident", "litigation", "divorce"]) if (by(k).length > 2) adversityOver++;
   }
@@ -4602,8 +4615,8 @@ console.log("\n=== Phase 6: birth time rectification ===");
   const flags21 = st21 ? Object.values(st21.flags) : [];
   check("Stability: every flagged verdict really differs at −10 or +10 minutes",
     !!st21 && flags21.every((f) => f.earlier !== f.now || f.later !== f.now), JSON.stringify(flags21.map((f) => [f.key, f.earlier, f.now, f.later])));
-  check("Stability: unflagged verdicts are identical at both ends (reference: marriage and career move, health does not)",
-    !!st21 && !!st21.flags.marriage && !!st21.flags.career && !st21.flags.health && st21.lagna === null, Object.keys(st21?.flags ?? {}).join(","));
+  check("Stability: unflagged verdicts are identical at both ends (reference: marriage moves, health does not)",
+    !!st21 && !!st21.flags.marriage && !st21.flags.health && st21.lagna === null, Object.keys(st21?.flags ?? {}).join(","));
   check("Stability: memoised per input (second call returns the same object)", verdictStability21(refInput21, "lahiri", "mean", now21) === st21);
   const houses21 = interpretFullChart(ref21.chart, ref21.strengths, { vargas: ref21.vargas, shadbala: ref21.shadbala, bhavaBala: ref21.bhavaBala, ashtakavarga: ref21.av, jaimini: ref21.jaimini });
   const md21 = buildReadingMarkdown20({ rc: ref21, houses: houses21, cautions: null, lucky: null, stability: st21 });

@@ -480,10 +480,19 @@ export function natalPromise(ctx: TimingContext, spec: EventTimingSpec): NatalPr
   };
 }
 
-/** The bhava each naisargika karaka signifies, for karako bhava nashaya. */
+/**
+ * The bhava each naisargika karaka signifies, for karako bhava nashaya.
+ * Saturn in the 8th is left out on purpose: it is the classic exception
+ * (Saturn, the ayush karaka, protects longevity from the 8th).
+ */
 const KARAKA_OWN_BHAVA: Partial<Record<PlanetId, number>> = {
-  Su: 9, Mo: 4, Ma: 3, Me: 4, Ju: 5, Ve: 7, Sa: 8,
+  Su: 9, Mo: 4, Ma: 3, Me: 4, Ju: 5, Ve: 7,
 };
+
+/** The houses Saturn rules for a Lagna (Capricorn and Aquarius counted from it). */
+function ownedSaturnHouses(lagna: number): number[] {
+  return [9, 10].map((sign) => ((sign - lagna + 12) % 12) + 1);
+}
 
 /** Vimshottari lord of the nakshatra a longitude falls in. */
 function starLordOf(longitude: number): PlanetId {
@@ -669,6 +678,12 @@ export function findEventWindows(
   const nowMs = ctx.now.getTime();
   const windows: EventWindow[] = [];
 
+  // For Sade Sati: the Moon's strength and Saturn's functional role.
+  const moonRatio = shadbalaRatio(ctx.shadbala, "Mo");
+  const moonStrong = moonRatio !== null ? moonRatio >= 1.1 : (ctx.strengths.Mo?.score ?? 50) >= 60;
+  const saturnHouses = ownedSaturnHouses(lagna);
+  const saturnFriendly = saturnHouses.some((h) => [1, 5, 9].includes(h)) || (saturnHouses.some((h) => [4, 10].includes(h)) && saturnHouses.some((h) => [5, 9].includes(h)));
+
   for (const md of periodsOverlapping(ctx.tree, 1, ctx.from, ctx.to)) {
     const mahaSig = sigOf(md.lord);
     for (const ad of md.children ?? []) {
@@ -775,16 +790,57 @@ export function findEventWindows(
       }
 
       // --- Saturn's stance -------------------------------------------------
+      // Judged by the Moon's strength and Saturn's functional role for this
+      // Lagna, not as bad by default: a strong Moon carries Sade Sati, and a
+      // Saturn that rules good houses for the Lagna gives through it.
       const saturn = saturnStanceAt(chart, ayanamsha, new Date(mid));
       if (saturn && spec.saturnStance !== "neutral") {
         const isSadeSati = saturn.startsWith("sadeSati");
         const corroborates = spec.saturnStance === "expected";
+        const scale = (moonStrong ? 0.5 : 1) * (saturnFriendly ? 0.5 : 1);
+        const softened = scale < 1 ? ` (softened: ${[moonStrong ? "the Moon is strong" : "", saturnFriendly ? "Saturn rules good houses for your Lagna" : ""].filter(Boolean).join(" and ")})` : "";
         add(
           corroborates
-            ? `${isSadeSati ? "Sade Sati" : "Saturn's hard passage from your Moon"} runs through this period, which for an event of this kind corroborates rather than contradicts`
-            : `${isSadeSati ? "Sade Sati" : "Saturn's hard passage from your Moon"} runs through this period, which classically argues against an event of this kind landing cleanly`,
-          corroborates ? 6 : -6
+            ? `${isSadeSati ? "Sade Sati" : "Saturn's hard passage from your Moon"} runs through this period, which for an event of this kind corroborates rather than contradicts${softened}`
+            : `${isSadeSati ? "Sade Sati" : "Saturn's hard passage from your Moon"} runs through this period, which classically argues against an event of this kind landing cleanly${softened}`,
+          (corroborates ? 6 : -6) * scale
         );
+      }
+
+      // --- The Antardasha lord judged from the Mahadasha lord ---------------
+      // Friction or ease inside the period: it colours how the event lands
+      // more than whether it lands, so the weights stay small.
+      {
+        const mp = chart.planets.find((p) => p.id === md.lord);
+        const ap = chart.planets.find((p) => p.id === ad.lord);
+        if (mp && ap && md.lord !== ad.lord) {
+          const rel = ((ap.sign - mp.sign + 12) % 12) + 1;
+          if (rel === 6 || rel === 8) add(`${PLANET_NAMES[ad.lord]} stands ${ordinal(rel)} from the Mahadasha lord ${PLANET_NAMES[md.lord]} (6/8): friction inside the period even where both are good`, -3);
+          else if (rel === 2 || rel === 12) add(`${PLANET_NAMES[ad.lord]} stands ${ordinal(rel)} from the Mahadasha lord ${PLANET_NAMES[md.lord]} (2/12): an uneasy pairing`, -1.5);
+          else if ([1, 4, 5, 7, 9, 10].includes(rel)) add(`${PLANET_NAMES[ad.lord]} stands ${ordinal(rel)} from the Mahadasha lord ${PLANET_NAMES[md.lord]} (kendra/trikona): the two lords work smoothly together`, 1.5);
+        }
+      }
+
+      // --- Ashtakavarga transit: bindus of the transiting planet ------------
+      if (ctx.av) {
+        const parts: string[] = [];
+        let w = 0;
+        for (const id of ["Ju", "Sa"] as PlanetId[]) {
+          const b = ctx.av.bav[id]?.[snap.sign[id]];
+          if (b === undefined) continue;
+          parts.push(`${PLANET_NAMES[id]} ${b} bindus`);
+          w += b >= 5 ? 2.5 : b >= 4 ? 1 : -2.5;
+        }
+        if (parts.length && w !== 0) {
+          add(`At the middle of the period the transiting ${parts.join(" and ")} in their own Ashtakavarga (4+ favourable)`, w);
+        }
+      }
+
+      // --- The dasha lord's own transit -------------------------------------
+      if (SLOW_BODIES.includes(ad.lord)) {
+        const s = snap.sign[ad.lord];
+        if (targetSigns.includes(s)) add(`The Antardasha lord ${PLANET_NAMES[ad.lord]} itself transits ${noteFor(s)} in the middle of the period`, 4);
+        else if (moonSign !== undefined && [8, 12].includes(((s - moonSign + 12) % 12) + 1)) add(`The Antardasha lord ${PLANET_NAMES[ad.lord]} transits the ${ordinal(((s - moonSign + 12) % 12) + 1)} from your Moon in the middle of the period`, -3);
       }
 
       // --- Node contact ----------------------------------------------------

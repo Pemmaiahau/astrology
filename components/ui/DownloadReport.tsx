@@ -127,6 +127,7 @@ export default function DownloadReport() {
       special: ctx.specialPoints,
       dashaTree: ctx.dashaTree,
       confirm: ctx.confirm,
+      timeAccuracy: ctx.timeAccuracy,
     });
     const cautions = buildCautionsReport(chart, ctx.strengths, ctx.shadbala, ctx.yogas, ctx.dashaTree, ctx.now, {
       extended: ctx.extendedYogas,

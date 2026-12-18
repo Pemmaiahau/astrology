@@ -6,7 +6,7 @@ import { houseState } from "@/data/interpretations/reading/judge";
 import type { HouseInterpretation } from "@/data/interpretations/synthesis";
 import { NAKSHATRAS, PLANET_NAMES, SIGNS } from "@/utils/astrology/constants";
 import { activeDashaAt } from "@/utils/astrology/dasha";
-import type { VerdictStability } from "@/data/interpretations/stability";
+import { stableConfidence, type VerdictStability } from "@/data/interpretations/stability";
 
 /**
  * The client report: the Interpretation tab written up the way a consulting
@@ -204,20 +204,36 @@ function subsection(lines: string[], s: ReadingSubsection, title?: string) {
 
 /** A life-area part: the verdict first, then the evidence in plain words, then timing. */
 function lifePart(lines: string[], n: number, part: ReadingPart, stability?: VerdictStability | null) {
+  const gateExtra: string[] = [];
   lines.push(`## ${n}. ${PART_TITLES[part.key] ?? part.title}`, "");
   const verdict = part.subsections.find((s) => s.heading.startsWith("Verdict"));
   if (verdict) {
     const word = verdict.heading.replace(/^Verdict:\s*/, "");
-    const text = cleanAll(verdict.lead).join(" ");
+    // The verdict text, the "both sides" statement and the confidence reason
+    // are printed whole: a conflict or a reason must never be filtered away.
+    const lead = verdict.lead.filter((l) => !l.startsWith("Both sides:"));
+    const both = verdict.lead.filter((l) => l.startsWith("Both sides:"));
+    const text = cleanAll(lead).join(" ");
     lines.push(`**Overall: ${word}.** ${text}`, "");
     const flag = stability?.flags[part.key];
     if (flag) lines.push(`_${flag.text}_`, "");
-    for (const c of cleanAll(verdict.bullets)) lines.push(`_${c}_`, "");
+    if (part.verdict) {
+      const conf = stableConfidence(part.verdict.confidence, flag);
+      lines.push(`_Confidence: ${conf}${flag ? ", lowered one step because the verdict depends on the exact birth time" : ""}._`, "");
+      // The reason and both sides of any conflict go with the cited factors.
+      gateExtra.push(`Confidence ${conf}: ${part.verdict.reason ?? "see the factors above"}.`, ...both);
+    }
   } else {
     for (const p of cleanAll(part.summary)) lines.push(p, "");
   }
   const order = (h: string) => (h === "Supporting" ? 0 : h === "Opposing" ? 1 : h.startsWith("Timing") ? 3 : 2);
-  const rest = part.subsections.filter((s) => s !== verdict).sort((a, b) => order(a.heading) - order(b.heading));
+  const gate = part.subsections.find((s) => s.heading === "Gate check");
+  const rest = part.subsections.filter((s) => s !== verdict && s !== gate).sort((a, b) => order(a.heading) - order(b.heading));
+  if (gate && gate.bullets.length) {
+    // The factors the verdict rests on, cited (Gate 0 to Gate 5).
+    lines.push("### How this verdict was reached", "");
+    bullets(lines, [...gate.bullets, ...gateExtra].map((b) => b.replace(/\s{2,}/g, " ")));
+  }
   for (const s of rest) {
     if (s.heading === "Timing: now" && !cleanAll(s.bullets).length) {
       lines.push(`### ${SUB_TITLES[s.heading]}`, "", "- The main planetary period now running is not focused on this area; it stays in the background for the present.", "");
@@ -361,6 +377,13 @@ export function buildReadingMarkdown({ rc, houses, cautions, lucky, stability }:
   lines.push(
     "This report reads your birth chart the way a consulting astrologer would: one area of life at a time, saying what the chart promises, what supports it, what asks for care, and when it is most likely to come to life. Every judgement weighs several classical factors together rather than resting on a single placement.",
     "",
+    "Each area passes the same gates in order: the chart's foundation (its base strength and birth-time sensitivity), whether the result is promised at all (the house, its lord and its karaka, read from the Lagna, the Moon and the Sun), whether the planets can deliver, what modifies them, and finally timing. A result is called promised only when at least three independent factors support it; where factors disagree, both sides are stated and the confidence is lowered rather than averaged. The verdicts are: Strongly promised, Promised, Promised with delay, Partially promised, Weak, and Not promised in this form.",
+    "",
+    ...(rc.timeAccuracy === "15min"
+      ? ["The birth time is known to within about 15 minutes, so the fine divisional charts (D10 and above, D60) are not used.", ""]
+      : rc.timeAccuracy === "approximate"
+        ? ["The birth time is approximate, so the verdicts are read from the Moon chart only and no house-based timing is given.", ""]
+        : []),
     "Astrology describes tendencies and timing. It does not fix outcomes. Your own choices, effort and circumstances shape how each promise unfolds, and nothing here replaces medical, legal or financial advice.",
     ""
   );
@@ -383,11 +406,11 @@ export function buildReadingMarkdown({ rc, houses, cautions, lucky, stability }:
   const scored = parts.filter((p) => p.verdict);
   if (scored.length) {
     lines.push("## Your chart at a glance", "");
-    lines.push("| Area of life | Outlook | In brief |", "|---|---|---|");
+    lines.push("| Area of life | Verdict | Confidence | In brief |", "|---|---|---|---|");
     for (const p of scored) {
       const full = cleanText(p.summary[0] ?? "") ?? "";
       const brief = full.length <= 200 ? full : oneSentence(full);
-      lines.push(`| ${PART_TITLES[p.key] ?? p.title} | ${p.verdict!.word} | ${brief.replace(/\|/g, "/")} |`);
+      lines.push(`| ${PART_TITLES[p.key] ?? p.title} | ${p.verdict!.word} | ${stableConfidence(p.verdict!.confidence, stability?.flags[p.key])} | ${brief.replace(/\|/g, "/")} |`);
     }
     lines.push("");
   }

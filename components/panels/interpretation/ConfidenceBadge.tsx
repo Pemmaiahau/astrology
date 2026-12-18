@@ -13,7 +13,7 @@ export function confidenceWord(value: ConfidenceValue): "high" | "medium" | "low
  * Numeric bands: ≥70 high · 45–69 moderate · <45 low. The Interpretation tab
  * passes a word (High / Medium / Low) from its own weighing instead.
  */
-export default function ConfidenceBadge({ value }: { value: ConfidenceValue }) {
+export default function ConfidenceBadge({ value, reason }: { value: ConfidenceValue; reason?: string }) {
   const band = confidenceWord(value);
   const label = typeof value === "number" && band === "medium" ? "moderate" : band;
   const style =
@@ -25,7 +25,7 @@ export default function ConfidenceBadge({ value }: { value: ConfidenceValue }) {
   return (
     <span
       className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${style}`}
-      title={typeof value === "number" ? `Confidence ${value}/100 — how consistently the chart's combinations point the same way` : "How consistently the chart's evidence points the same way"}
+      title={reason ?? (typeof value === "number" ? `Confidence ${value}/100 — how consistently the chart's combinations point the same way` : "How consistently the chart's evidence points the same way")}
     >
       {label} confidence
     </span>

@@ -1,8 +1,9 @@
 import type { PlanetId } from "@/utils/astrology/types";
 import { isWeakDignity, lordOf, name, ord, planet, vargaPos, type ReadingContext } from "./reading/context";
-import { healthFactors, illnessGate } from "./reading/health";
-import { houseState, judge, planetState, type VerdictLevel } from "./reading/judge";
-import { marriageFactors } from "./reading/marriage";
+import { HEALTH_GATE, healthFactors, illnessGate } from "./reading/health";
+import { judgeGated } from "./reading/gates";
+import { houseState, planetState, type VerdictLevel } from "./reading/judge";
+import { marriageFactors, marriageGate } from "./reading/marriage";
 import type { LifeEventKey } from "./lifeEventRules";
 
 /**
@@ -29,12 +30,12 @@ export interface EventGate {
   maxWindows?: number;
 }
 
-/** Same cut-offs as reading/marriage.ts and reading/health.ts. */
+/** The same gated verdicts reading/marriage.ts and reading/health.ts print. */
 export function marriageLevel(rc: ReadingContext): VerdictLevel {
-  return judge(marriageFactors(rc), { strong: 3.2, good: -0.3, weak: -3.6 }).level;
+  return judgeGated(rc, marriageFactors(rc), marriageGate(rc)).level;
 }
 export function healthLevel(rc: ReadingContext): VerdictLevel {
-  return judge(healthFactors(rc), { strong: 2.9, good: -0.1, weak: -2.8 }).level;
+  return judgeGated(rc, healthFactors(rc), HEALTH_GATE).level;
 }
 
 const NATURAL_MALEFICS: PlanetId[] = ["Su", "Ma", "Sa", "Ra", "Ke"];

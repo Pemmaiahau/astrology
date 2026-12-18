@@ -6,6 +6,7 @@ import { joinAnd, name, names, ord, planet, SIGNS, vargaPos, type ReadingContext
 import { aspectingSign, judge, VERDICT_WORD, type Factor } from "./judge";
 import { conditionSubsection, houseFactors, karakaFactor, vargaFactors, vargaSubsection } from "./lifeTopic";
 import { topicTiming } from "./timeline";
+import { judgeGated, yogaFactor, type TopicGateSpec } from "./gates";
 import { confidenceLine, topicSections } from "./topic";
 
 /**
@@ -18,6 +19,8 @@ import { confidenceLine, topicSections } from "./topic";
 
 /** Cut-offs from a 400-chart random sample (≈15% strong, 35% good, 35% mixed, 15% weak); see SOURCES.md. */
 export const SPIRIT_CUT = { strong: 4.6, good: 0.6, weak: -3.1 };
+/** Spirituality for the gates: the 9th, Jupiter and Ketu, D20. */
+export const SPIRIT_GATE: TopicGateSpec = { topic: "spiritual life", house: 9, alt: [12], karakas: ["Ju", "Ke"], varga: "D20" };
 
 export function ishtaOf(rc: ReadingContext): IshtaDevata | null {
   if (!rc.jaimini) return null;
@@ -83,7 +86,7 @@ function ishtaBlock(rc: ReadingContext): ReadingSubsection | null {
 
 export function spiritualityPart(rc: ReadingContext, withTiming: boolean): ReadingPart {
   const lagna = rc.chart.ascendant.sign;
-  const j = judge(spiritualityFactors(rc), SPIRIT_CUT);
+  const j = judgeGated(rc, spiritualityFactors(rc), SPIRIT_GATE);
   const verdictText = {
     strong: "A strong spiritual signature: practice, a teacher and the inner life are central for you, and they deepen with age.",
     good: "Faith and practice come naturally; a teacher or a tradition plays a real part in your life, especially in its second half.",
@@ -125,7 +128,7 @@ export function spiritualityPart(rc: ReadingContext, withTiming: boolean): Readi
     title: "Spirituality, dharma and the inner life",
     subsections,
     detail,
-    verdict: { word: VERDICT_WORD[j.level], confidence: j.confidence },
+    verdict: { word: j.label!, confidence: j.confidence, reason: j.gate?.confidenceReason },
     summary: [verdictText],
   };
 }

@@ -109,6 +109,9 @@ interface ChartContextValue {
    */
   advancedUnlocked: boolean;
   now: Date;
+  /** How far the birth time can be trusted; drives the Gate 0 confidence rules. */
+  timeAccuracy: "exact" | "15min" | "approximate";
+  setTimeAccuracy: (v: "exact" | "15min" | "approximate") => void;
 }
 
 /**
@@ -183,6 +186,7 @@ export function ChartProvider({ children }: { children: ReactNode }) {
   const [chartLayout, setChartLayout] = useState<ChartLayout>(restored.chartLayout ?? "south");
   const [committed, setCommitted] = useState<CommittedInput>(restored.committed ?? null);
   const [now] = useState(() => new Date());
+  const [timeAccuracy, setTimeAccuracy] = useState<"exact" | "15min" | "approximate">("exact");
   const [predictionYear, setPredictionYear] = useState(() => new Date().getFullYear());
   const [predictionWindow, setPredictionWindow] = useState<"calendar" | "solar">("calendar");
   // The Speculation tab carries its own year selector, independent of the
@@ -391,13 +395,15 @@ export function ChartProvider({ children }: { children: ReactNode }) {
       confirm,
       advancedUnlocked,
       now,
+      timeAccuracy,
+      setTimeAccuracy,
     }),
     [
       mode, ayanamsha, nodeMode, chartStyle, chartLayout, predictionYear, predictionWindow,
       speculationYear, speculationWindow,
       chart, chartError, committed, dashaTree, activeDasha, transits, sadeSati, panchang, ashtakavarga,
       yogas, strengths, houseReadings, personality, vargas, jaimini, shadbala,
-      bhavaBala, extendedYogas, specialPoints, confirm, advancedUnlocked, now,
+      bhavaBala, extendedYogas, specialPoints, confirm, advancedUnlocked, now, timeAccuracy,
     ]
   );
 

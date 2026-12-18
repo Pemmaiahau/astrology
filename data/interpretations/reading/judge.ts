@@ -2,6 +2,8 @@ import { aspectedSigns, naturalBenefics } from "@/utils/astrology/aspects";
 import { SIGN_LORDS } from "@/utils/astrology/constants";
 import type { Dignity, PlanetId } from "@/utils/astrology/types";
 import { functionalRole, type FunctionalRole } from "../synthesis";
+import type { GateLabel, GateResult } from "./gates";
+import { strengthWord, virupas } from "./drishti";
 import {
   avasthaOf, bhavaRupas, DIGNITY_WORD, fmtRatio, houseSign, isGandanta, isVargottama, joinAnd, lordOf, name, names, nakOf,
   ord, owned, planet, ratio, ratioRanking, sav, SIGNS, vargaPos, type ReadingContext,
@@ -39,6 +41,12 @@ export interface Factor {
   w: number;
   /** Two-to-four-word label for compact rows. */
   short: string;
+  /**
+   * The source this factor rests on (a planet name, "SAV", "D9", …). Factors
+   * with the same source count once when the gates count independent
+   * factors; when absent it is derived from the text (gates.ts `sourceOf`).
+   */
+  src?: string;
 }
 
 export type Grade = "strong" | "moderate" | "weak";
@@ -58,6 +66,33 @@ const DIGNITY_SCORE: Record<Dignity, number> = {
 
 /** Kendras where each graha gains Dig Bala (directional strength). */
 const DIG_HOUSE: Partial<Record<PlanetId, number>> = { Ju: 1, Me: 1, Mo: 4, Ve: 4, Sa: 7, Su: 10, Ma: 10 };
+
+/**
+ * Pushkara navamsas by the element of the rasi: the navamsa signs that fall
+ * in a benefic's sign (Libra and Sagittarius for fire, Pisces and Taurus for
+ * earth and air, Cancer and Virgo for water). PUSHKARA_START is the first
+ * navamsa sign of each element.
+ */
+const PUSHKARA_START = [0, 9, 6, 3];
+const PUSHKARA_NAVAMSA: number[][] = [[6, 8], [11, 1], [11, 1], [3, 5]];
+/** Pushkara bhaga, one degree per sign. */
+const PUSHKARA_BHAGA = [21, 14, 18, 8, 19, 9, 24, 11, 23, 14, 19, 9];
+/**
+ * Mrityu bhaga (the "death degree" of each graha in each sign), as tabulated
+ * in the Phaladeepika tradition. Published tables differ by a degree or two in
+ * places; a 1° orb is used and the factor is small.
+ */
+const MRITYU_BHAGA: Partial<Record<PlanetId, number[]>> = {
+  Su: [20, 9, 12, 6, 8, 24, 16, 17, 22, 2, 3, 23],
+  Mo: [26, 12, 13, 25, 24, 11, 26, 14, 13, 25, 5, 12],
+  Ma: [19, 28, 25, 23, 29, 28, 14, 21, 2, 15, 11, 6],
+  Me: [15, 14, 13, 12, 8, 18, 20, 10, 21, 22, 7, 5],
+  Ju: [19, 29, 12, 27, 6, 4, 13, 10, 17, 11, 15, 28],
+  Ve: [28, 15, 11, 17, 10, 13, 4, 6, 27, 12, 29, 19],
+  Sa: [10, 4, 7, 9, 12, 16, 3, 18, 28, 14, 13, 15],
+  Ra: [14, 13, 12, 11, 24, 23, 22, 21, 10, 20, 18, 8],
+  Ke: [8, 18, 20, 10, 21, 22, 23, 24, 11, 12, 13, 14],
+};
 
 export const KENDRA = [1, 4, 7, 10];
 export const TRIKONA = [1, 5, 9];
@@ -190,6 +225,61 @@ function computePlanetState(rc: ReadingContext, id: PlanetId): PlanetState {
     if (rc.special.yogi.yogi === id) { score += 0.5; plus.push("the Yogi (the chart's luck-bringing planet)"); }
   }
 
+  // Gate 2: the planet's own Bhinnashtakavarga in its sign (4+ can deliver).
+  if (!node && rc.av?.bav[id]) {
+    const b = rc.av.bav[id][p.sign];
+    if (b >= 5) { score += 0.4; plus.push(`${b} bindus in its own Ashtakavarga (can deliver)`); }
+    else if (b <= 3) { score -= 0.5; minus.push(`only ${b} bindus in its own Ashtakavarga (struggles to deliver)`); }
+  }
+
+  // Ishta and Kashta phala.
+  if (!node && rc.shadbala) {
+    const sp = rc.shadbala.planets[id as keyof typeof rc.shadbala.planets];
+    if (sp && sp.ishta - sp.kashta >= 15) { score += 0.3; plus.push(`Ishta phala ${sp.ishta.toFixed(0)} over Kashta ${sp.kashta.toFixed(0)}`); }
+    else if (sp && sp.kashta - sp.ishta >= 25) { score -= 0.3; minus.push(`Kashta phala ${sp.kashta.toFixed(0)} over Ishta ${sp.ishta.toFixed(0)}`); }
+  }
+
+  // Pushkara navamsa and Pushkara bhaga.
+  if (!node) {
+    const nav = Math.floor((p.longitude % 30) / (30 / 9));
+    const element = p.sign % 4; // 0 fire, 1 earth, 2 air, 3 water
+    const navSign = (PUSHKARA_START[element] + nav) % 12;
+    if (PUSHKARA_NAVAMSA[element].includes(navSign)) { score += 0.4; plus.push(`in a Pushkara navamsa`); }
+    if (Math.abs((p.longitude % 30) - PUSHKARA_BHAGA[p.sign]) <= 1) { score += 0.3; plus.push(`on the Pushkara bhaga (${PUSHKARA_BHAGA[p.sign]}° ${SIGNS[p.sign]})`); }
+  }
+
+  // Mrityu bhaga.
+  {
+    const mb = MRITYU_BHAGA[id]?.[p.sign];
+    if (mb !== undefined && Math.abs((p.longitude % 30) - mb) <= 1) { score -= 0.6; minus.push(`on its Mrityu bhaga (${mb}° ${SIGNS[p.sign]})`); }
+  }
+
+  // Nodes give the results of their dispositor, nakshatra lord and companions.
+  if (node) {
+    const disp = SIGN_LORDS[p.sign];
+    const ds = planetState(rc, disp);
+    if (ds.grade !== "moderate") { score += ds.grade === "strong" ? 0.6 : -0.6; (ds.grade === "strong" ? plus : minus).push(`its dispositor ${name(disp)} is ${ds.grade}`); }
+    const nl = nakOf(p.longitude).lord;
+    if (nl !== "Ra" && nl !== "Ke" && nl !== disp) {
+      const ns = planetState(rc, nl);
+      if (ns.grade !== "moderate") { score += ns.grade === "strong" ? 0.4 : -0.4; (ns.grade === "strong" ? plus : minus).push(`its nakshatra lord ${name(nl)} is ${ns.grade}`); }
+    }
+    const comp = rc.chart.planets.filter((q) => q.sign === p.sign && q.id !== id && q.id !== "Ra" && q.id !== "Ke").map((q) => q.id);
+    const roleScore = comp.reduce((t, c) => { const r = roleOf(rc, c); return t + (r === "yogakaraka" ? 1 : r === "benefic" ? 0.5 : r === "malefic" ? -0.5 : 0); }, 0);
+    if (roleScore >= 0.5) { score += 0.4; plus.push(`joined by ${names(comp)}, working planets for this Lagna`); }
+    else if (roleScore <= -0.5) { score -= 0.4; minus.push(`joined by ${names(comp)}, functional malefics for this Lagna`); }
+  }
+
+  // Jagradadi avastha, named beside the dignity it follows from.
+  if (!node) {
+    const av = avasthaOf(rc, id);
+    if (av) {
+      const st = av.jagradadi.state.split(" ")[0];
+      if (st === "Jagrat" && plus.length) plus[0] = `${plus[0]}, Jagrat avastha`;
+      else if (st === "Sushupti" && minus.length && /sign|debilitated/.test(minus[0])) minus[0] = `${minus[0]}, Sushupti avastha`;
+    }
+  }
+
   const grade: Grade = score >= 2 ? "strong" : score <= -1 ? "weak" : "moderate";
   return { id, grade, score, role, plus, minus };
 }
@@ -262,10 +352,10 @@ function computeHouseState(rc: ReadingContext, house: number): HouseState {
     const all = Array.from({ length: 12 }, (_, i) => sav(rc, i + 1)!);
     const top = s === Math.max(...all) ? ", the highest in the chart" : "";
     const low = s === Math.min(...all) ? ", the lowest in the chart" : "";
-    if (s >= 30) factors.push({ text: `${cap1(H)} has SAV ${s}${top} — well above the average of 28.`, w: s >= 34 ? 1.2 : 0.8, short: `SAV ${s}` });
-    else if (s >= 28) factors.push({ text: `${cap1(H)} has SAV ${s}, only average.`, w: -0.3, short: `SAV ${s} (average)` });
-    else if (s >= 25) factors.push({ text: `${cap1(H)} has SAV ${s}${low}, below the average of 28.`, w: -0.7, short: `SAV ${s}` });
-    else factors.push({ text: `${cap1(H)} has SAV ${s}${low} — well below average.`, w: -1.2, short: `SAV ${s}` });
+    // 28+ supportive, 25–27 average (no vote either way), below 25 weak.
+    if (s >= 30) factors.push({ text: `${cap1(H)} has SAV ${s}${top} — well above the 28 that marks support.`, w: s >= 34 ? 1.2 : 0.8, short: `SAV ${s}`, src: "SAV" });
+    else if (s >= 28) factors.push({ text: `${cap1(H)} has SAV ${s}, supportive (28 or more).`, w: 0.4, short: `SAV ${s}`, src: "SAV" });
+    else if (s < 25) factors.push({ text: `${cap1(H)} has SAV ${s}${low} — below 25, weak.`, w: -1.2, short: `SAV ${s}`, src: "SAV" });
   }
 
   // The lord: its condition and its placement.
@@ -274,14 +364,15 @@ function computeHouseState(rc: ReadingContext, house: number): HouseState {
   if (lp) {
     const st = planetState(rc, lord);
     const lordName = who(rc, lord);
-    if (st.grade === "strong") factors.push({ text: `Its lord ${lordName} is strong: ${st.plus.slice(0, 3).join(", ")}.`, w: 1.5, short: `strong lord ${name(lord)}` });
-    else if (st.grade === "weak") factors.push({ text: `Its lord ${lordName} is weak: ${st.minus.slice(0, 3).join(", ")}.`, w: -1.5, short: `weak lord ${name(lord)}` });
-    if (lp.house === house) factors.push({ text: `The lord ${name(lord)} occupies its own house, guarding it.`, w: 1.2, short: "lord in own house" });
+    const L = name(lord);
+    if (st.grade === "strong") factors.push({ text: `Its lord ${lordName} is strong: ${st.plus.slice(0, 3).join(", ")}.`, w: 1.5, short: `strong lord ${name(lord)}`, src: L });
+    else if (st.grade === "weak") factors.push({ text: `Its lord ${lordName} is weak: ${st.minus.slice(0, 3).join(", ")}.`, w: -1.5, short: `weak lord ${name(lord)}`, src: L });
+    if (lp.house === house) factors.push({ text: `The lord ${name(lord)} occupies its own house, guarding it.`, w: 1.2, short: "lord in own house", src: L });
     else if (DUSTHANA.includes(lp.house)) {
-      if (DUSTHANA.includes(house)) factors.push({ text: `The ${ord(house)} lord in the ${ord(lp.house)} — a dusthana lord in a dusthana — forms Vipareeta Raja Yoga: difficulty turns into gain.`, w: 1, short: "Vipareeta placement" });
-      else factors.push({ text: `The ${ord(house)} lord ${name(lord)} sits in the ${ord(lp.house)}, a dusthana${st.grade === "strong" ? "; being strong, it still delivers, but through effort, upheaval or hidden channels" : ""}.`, w: st.grade === "strong" ? -0.8 : -1.5, short: `lord in the ${ord(lp.house)}` });
-    } else if ([1, 4, 5, 7, 9, 10].includes(lp.house)) factors.push({ text: `The ${ord(house)} lord ${name(lord)} sits in the ${ord(lp.house)}, a ${TRIKONA.includes(lp.house) ? "trikona" : "kendra"} — well placed.`, w: 0.8, short: `lord in the ${ord(lp.house)}` });
-    else if (lp.house === 11) factors.push({ text: `The ${ord(house)} lord ${name(lord)} sits in the 11th, the house of gains.`, w: 0.5, short: "lord in the 11th" });
+      if (DUSTHANA.includes(house)) factors.push({ text: `The ${ord(house)} lord in the ${ord(lp.house)} — a dusthana lord in a dusthana — forms Vipareeta Raja Yoga: difficulty turns into gain.`, w: 1, short: "Vipareeta placement", src: L });
+      else factors.push({ text: `The ${ord(house)} lord ${name(lord)} sits in the ${ord(lp.house)}, a dusthana${st.grade === "strong" ? "; being strong, it still delivers, but through effort, upheaval or hidden channels" : ""}.`, w: st.grade === "strong" ? -0.8 : -1.5, short: `lord in the ${ord(lp.house)}`, src: L });
+    } else if ([1, 4, 5, 7, 9, 10].includes(lp.house)) factors.push({ text: `The ${ord(house)} lord ${name(lord)} sits in the ${ord(lp.house)}, a ${TRIKONA.includes(lp.house) ? "trikona" : "kendra"} — well placed.`, w: 0.8, short: `lord in the ${ord(lp.house)}`, src: L });
+    else if (lp.house === 11) factors.push({ text: `The ${ord(house)} lord ${name(lord)} sits in the 11th, the house of gains.`, w: 0.5, short: "lord in the 11th", src: L });
   }
 
   // Occupants.
@@ -295,11 +386,19 @@ function computeHouseState(rc: ReadingContext, house: number): HouseState {
   }
 
   // Aspects.
+  // Aspect strength in virupas to the house's middle (the bhava madhya when a
+  // bhava frame exists), with a floor: a sign aspect always lands.
+  const mid = rc.chart.cusps?.[house - 1] ?? sign * 30 + (rc.chart.ascendant.longitude % 30);
+  const occIds = rc.chart.planets.filter((x) => x.sign === sign);
   for (const q of rc.chart.planets.filter((x) => x.sign !== sign && aspectedSigns(x.id, x.sign).includes(sign))) {
-    const w = influenceWeight(rc, q.id, house, "aspects");
+    const base = influenceWeight(rc, q.id, house, "aspects");
+    if (base === 0) continue;
+    const v = virupas(q.id, q.longitude, mid);
+    const w = Math.round(base * Math.max(0.4, v / 60) * 10) / 10;
     if (w === 0) continue;
     const own = owned(rc, q.id).includes(house);
-    factors.push({ text: `${who(rc, q.id)} aspects ${H}${own ? ", protecting its own house" : ""}.`, w, short: `${name(q.id)}'s aspect` });
+    const mutual = occIds.some((o) => aspectedSigns(o.id, o.sign).includes(q.sign));
+    factors.push({ text: `${who(rc, q.id)} aspects ${H} (${strengthWord(v)} strength, ${mutual ? "mutual" : "one-way"}, ${Math.round(Math.abs(((mid - q.longitude + 360) % 360) - (((sign - q.sign + 12) % 12) * 30)))}° from exact)${own ? ", protecting its own house" : ""}.`, w, short: `${name(q.id)}'s aspect` });
   }
 
   // Argala (Jaimini intervention) and its obstruction.
@@ -363,6 +462,9 @@ export interface Judgement {
   confidence: "High" | "Medium" | "Low";
   support: Factor[];
   oppose: Factor[];
+  /** The Gate 0–5 verdict label, when the topic was judged through the gates. */
+  label?: GateLabel;
+  gate?: GateResult;
 }
 
 /**

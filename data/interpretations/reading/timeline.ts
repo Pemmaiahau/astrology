@@ -1,6 +1,8 @@
 import { aspectedSigns } from "@/utils/astrology/aspects";
 import { SIGNS } from "@/utils/astrology/constants";
-import { activeDashaAt } from "@/utils/astrology/dasha";
+import { activeDashaAt, subPeriodsOf } from "@/utils/astrology/dasha";
+import { narayanaDasha } from "@/utils/astrology/narayana";
+import { SearchGlobalSolarEclipse, NextGlobalSolarEclipse, SearchLunarEclipse, NextLunarEclipse } from "astronomy-engine";
 import { occupancyIntervals, siderealLongitudeAt } from "@/utils/astrology/scan";
 import { currentPhase, sadeSatiPeriods } from "@/utils/astrology/sadeSati";
 import type { DashaPeriod, PlanetId } from "@/utils/astrology/types";
@@ -11,7 +13,7 @@ import type { EventWindow } from "@/utils/astrology/eventTiming";
 import { scanEvent, timingContextFor } from "../eventWindows";
 import type { LifeEventKey } from "../lifeEventRules";
 import { HOUSE_GOVERNS } from "../significations";
-import { houseOfSign, planetState, DUSTHANA } from "./judge";
+import { houseOfSign, planetState, roleOf, DUSTHANA } from "./judge";
 import { houseSign, joinAnd, lordOf, name, ord, owned, planet, vargaPos, type ReadingContext } from "./context";
 
 /**
@@ -165,6 +167,10 @@ export function topicTiming(rc: ReadingContext, spec: TimingSpec): TopicTiming |
   const tree = rc.dashaTree;
   const birth = rc.chart.birthUtc;
   if (!tree || !birth) return null;
+  // Gate 0: on an approximate birth time no house-based timing is given.
+  if (rc.timeAccuracy === "approximate") {
+    return { past: [], now: ["The birth time is approximate, so house-based timing is withheld; only the Moon-chart verdict above stands."], ahead: [], transits: [], windows: [] };
+  }
   if (spec.events?.length) return eventTopicTiming(rc, spec, tree);
   const now = rc.now.getTime();
   const out: TopicTiming = { past: [], now: [], ahead: [], transits: [] };
@@ -343,7 +349,7 @@ function eventTopicTiming(rc: ReadingContext, spec: TimingSpec, tree: DashaPerio
   const cur = curs.find((g) => g.w.tier === "window") ?? curs[0];
   const running = activeDashaAt(tree, rc.now);
   if (cur && cur.w.tier === "window") {
-    out.now.push(`${periodName(cur.w)} (to ${fmt(cur.w.end)}) is a window for ${joinAnd(cur.labels)} now: ${windowWhy(cur.w)}. ${capFirst(spec.active)}.`);
+    out.now.push(`${periodName(cur.w)} (to ${fmt(cur.w.end)}) is a window for ${joinAnd(cur.labels)} now: ${windowWhy(cur.w)}${narayanaNote(rc, spec, cur.w)}. ${capFirst(spec.active)}.${narrowNote(rc, spec, tree, cur.w)}`);
   } else if (cur) {
     out.now.push(`${periodName(cur.w)} (to ${fmt(cur.w.end)}) is a background period for ${joinAnd(cur.labels)}: the dasha leans toward it, but ${limbsMissing(cur.w)}. Read it as a supporting stretch, not as the time of the event.`);
   } else if (running) {
@@ -353,7 +359,7 @@ function eventTopicTiming(rc: ReadingContext, spec: TimingSpec, tree: DashaPerio
   // ---- Ahead ---------------------------------------------------------------
   const ahead = group(items.filter((x) => x.w.phase === "future"));
   for (const g of ahead.filter((g) => g.w.tier === "window").slice(0, 4)) {
-    out.ahead.push(`${periodName(g.w)} (${range(g.w.start, g.w.end)}) is a window for ${joinAnd(g.labels)}: ${windowWhy(g.w)}. ${capFirst(spec.active)}.`);
+    out.ahead.push(`${periodName(g.w)} (${range(g.w.start, g.w.end)}) is a window for ${joinAnd(g.labels)}: ${windowWhy(g.w)}${narayanaNote(rc, spec, g.w)}. ${capFirst(spec.active)}.${narrowNote(rc, spec, tree, g.w)}`);
   }
   const aheadBg = bgLine(ahead.filter((g) => g.w.tier === "background"), "ahead");
   if (aheadBg) out.ahead.push(aheadBg);
@@ -366,6 +372,66 @@ function eventTopicTiming(rc: ReadingContext, spec: TimingSpec, tree: DashaPerio
   }
   return out;
 }
+
+/**
+ * Gate 4.10: narrow a window to the Pratyantar periods whose lord is itself
+ * tied to the topic, as a month range (never a single date).
+ */
+function narrowNote(rc: ReadingContext, spec: TimingSpec, tree: DashaPeriod[], w: EventWindow): string {
+  const md = tree.find((m) => m.lord === w.dasha.maha && m.start.getTime() <= w.start.getTime() && m.end.getTime() > w.start.getTime());
+  const ad = md?.children?.find((a) => a.lord === w.dasha.antar && a.end.getTime() > w.start.getTime() && a.start.getTime() < w.end.getTime());
+  if (!ad) return "";
+  const pds = subPeriodsOf(ad).filter((p) => p.end.getTime() > Math.max(w.start.getTime(), rc.now.getTime()) && p.start.getTime() < w.end.getTime() && relevance(rc, spec, p.lord).score >= 2);
+  if (!pds.length) return "";
+  return ` Narrowest stretch: ${joinAnd(pds.slice(0, 2).map((p) => `${range(p.start, p.end)} (${name(p.lord)} pratyantar)`))}.`;
+}
+
+const narayanaCache = new WeakMap<ReadingContext, ReturnType<typeof narayanaDasha> | null>();
+
+/** Gate 4.7: Narayana dasha as a cross-check for career and events tied to the 10th. */
+function narayanaNote(rc: ReadingContext, spec: TimingSpec, w: EventWindow): string {
+  if (spec.anchor !== 10 || !rc.chart.birthUtc) return "";
+  let nd = narayanaCache.get(rc);
+  if (nd === undefined) {
+    try { nd = narayanaDasha(rc.chart, rc.chart.birthUtc); } catch { nd = null; }
+    narayanaCache.set(rc, nd);
+  }
+  if (!nd) return "";
+  const mid = (w.start.getTime() + w.end.getTime()) / 2;
+  const p = nd.periods.find((x) => mid >= x.start.getTime() && mid < x.end.getTime());
+  if (!p) return "";
+  const h = houseOfSign(rc, p.sign);
+  const holdsLord = rc.chart.planets.some((q) => q.sign === p.sign && q.id === lordOf(rc, 10));
+  return [1, 10, 11].includes(h) || holdsLord ? `; Narayana dasha of ${SIGNS[p.sign]} (your ${ord(h)}) agrees` : "";
+}
+
+const eclipseCache = new WeakMap<ReadingContext, { date: Date; kind: string; sun: number; moon: number }[]>();
+
+/** Solar and lunar eclipses over the next 3½ years with their sidereal Sun and Moon degrees. */
+function eclipsesAhead(rc: ReadingContext): { date: Date; kind: string; sun: number; moon: number }[] {
+  const hit = eclipseCache.get(rc);
+  if (hit) return hit;
+  const out: { date: Date; kind: string; sun: number; moon: number }[] = [];
+  const end = rc.now.getTime() + 3.5 * YEAR;
+  const nodeMode = rc.chart.meta.nodeMode ?? "mean";
+  try {
+    for (let e = SearchGlobalSolarEclipse(rc.now); e.peak.date.getTime() < end; e = NextGlobalSolarEclipse(e.peak)) {
+      const d = e.peak.date;
+      out.push({ date: d, kind: "solar", sun: siderealLongitudeAt("Su", rc.ayanamsha, d, nodeMode), moon: siderealLongitudeAt("Mo", rc.ayanamsha, d, nodeMode) });
+    }
+    for (let e = SearchLunarEclipse(rc.now); e.peak.date.getTime() < end; e = NextLunarEclipse(e.peak)) {
+      const d = e.peak.date;
+      out.push({ date: d, kind: "lunar", sun: siderealLongitudeAt("Su", rc.ayanamsha, d, nodeMode), moon: siderealLongitudeAt("Mo", rc.ayanamsha, d, nodeMode) });
+    }
+  } catch {
+    // An eclipse search failure must not take the reading down.
+  }
+  out.sort((a, b) => a.date.getTime() - b.date.getTime());
+  eclipseCache.set(rc, out);
+  return out;
+}
+
+const arc = (a: number, b: number) => { const d = Math.abs(((a - b) % 360 + 360) % 360); return Math.min(d, 360 - d); };
 
 function capFirst(s: string): string {
   return s ? s[0].toUpperCase() + s.slice(1) : s;
@@ -408,12 +474,37 @@ function transitNotes(rc: ReadingContext, spec: TimingSpec): string[] {
     if (hits.length) out.push(`Jupiter transits ${SIGNS[t.sign]} (${t.label}) ${joinAnd(hits.map((b) => range(b.start, b.end)))}: a supportive transit for this area.`);
   }
 
+  // Gate 4.9: eclipses falling on the natal Lagna, Moon or the topic lord.
+  {
+    const lord = planet(rc, lordOf(rc, spec.anchor));
+    const mo = planet(rc, "Mo");
+    const targets: { lon: number; label: string }[] = [
+      { lon: rc.chart.ascendant.longitude, label: "your Lagna degree" },
+      ...(mo ? [{ lon: mo.longitude, label: "your natal Moon" }] : []),
+      ...(lord ? [{ lon: lord.longitude, label: `your ${ord(spec.anchor)} lord ${name(lord.id)}` }] : []),
+    ];
+    // The eclipsed luminary's own degree, within 2°; at most two notes.
+    let n = 0;
+    for (const e of eclipsesAhead(rc)) {
+      const point = e.kind === "solar" ? e.sun : e.moon;
+      const t = targets.find((x) => arc(point, x.lon) <= 2);
+      if (t && n++ < 2) out.push(`A ${e.kind} eclipse in ${fmt(e.date)} falls on ${t.label}: a turning point for this area in the months around it.`);
+    }
+  }
+
+  // Bhrigu Bindu: Jupiter crossing it marks a fruitful stretch.
+  const bb = rc.special?.points.find((p) => p.key === "bhrigu-bindu");
+  if (bb) {
+    const hits = ju.filter((b) => b.sign === bb.sign && b.end.getTime() - b.start.getTime() > 30 * 86400000);
+    if (hits.length && houseOfSign(rc, bb.sign) === spec.anchor) out.push(`Jupiter crosses the Bhrigu Bindu in ${SIGNS[bb.sign]} (your ${ord(spec.anchor)}) ${joinAnd(hits.map((b) => range(b.start, b.end)))}: a fruitful stretch for this area.`);
+  }
+
   // Nodes entering the anchor sign or crossing a natal karaka.
   const anchorSign = houseSign(rc, spec.anchor);
   for (const nd of ["Ra", "Ke"] as PlanetId[]) {
     const occ = occupancyIntervals(nd, rc.ayanamsha, start, end, 5, nodeMode);
     const entry = occ.find((o, i) => i > 0 && o.sign === anchorSign);
-    if (entry) out.push(`${name(nd)} enters ${SIGNS[anchorSign]} (the ${ord(spec.anchor)}) on ${entry.start.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}: ${nd === "Ra" ? "an 18-month spell of intensity, ambition and outside influence on this area" : "an 18-month spell of detachment or loss of interest in this area"}.`);
+    if (entry) out.push(`${name(nd)} enters ${SIGNS[anchorSign]} (the ${ord(spec.anchor)}) in ${fmt(entry.start)}: ${nd === "Ra" ? "an 18-month spell of intensity, ambition and outside influence on this area" : "an 18-month spell of detachment or loss of interest in this area"}.`);
     for (const target of spec.nodeTargets ?? []) {
       const p = planet(rc, target);
       if (!p) continue;
@@ -451,7 +542,16 @@ export function saturnCycles(rc: ReadingContext): string[] {
     const curSS = periods.find((p) => p.status === "current");
     if (curSS) {
       const ph = currentPhase(curSS, rc.now);
-      out.push(`Sade Sati is running (${range(curSS.start, curSS.end)})${ph ? `, ${ph.phase} phase` : ""}: discipline, simplification, and protecting health and sleep.`);
+      // Judged by the Moon's strength and Saturn's role for this Lagna, not as bad by default.
+      const moonGrade = planetState(rc, "Mo").grade;
+      const saRole = roleOf(rc, "Sa");
+      const saGood = saRole === "yogakaraka" || saRole === "benefic";
+      const tone = moonGrade === "strong" && saGood
+        ? `Saturn is a working planet for your Lagna and the Moon is strong, so this Sade Sati builds through responsibility and steady effort rather than loss`
+        : moonGrade === "strong" || saGood
+          ? `${moonGrade === "strong" ? "the Moon is strong enough to carry it" : "Saturn rules good houses for your Lagna"}, so it reads as a demanding but productive stretch: discipline, simplification, and protecting health and sleep`
+          : `the Moon is ${moonGrade} and Saturn is a functional ${saRole} for your Lagna, so take it seriously: discipline, simplification, and protecting health and sleep`;
+      out.push(`Sade Sati is running (${range(curSS.start, curSS.end)})${ph ? `, ${ph.phase} phase` : ""}: ${tone}.`);
     }
     const next = periods.find((p) => p.status === "future");
     if (next && !curSS) out.push(`Next Sade Sati: ${range(next.start, next.end)}.`);
